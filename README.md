@@ -11,6 +11,12 @@ backend document logic can also serve an in-app editor. Office.js remains the
 Word host interface. This is a saved-checkpoint workflow, not an import-swap
 compatibility layer or live coauthoring.
 
+Self-host the SDK and Document API in your backend. They find passages, prepare
+tracked edits, inspect results and save DOCX output there. Your application
+owns file storage, permissions and review. This reference uses temporary local
+memory; optional model calls are a separate data flow. See [where work runs and
+data lives](docs/SHARED-WORKFLOW.md#where-the-document-work-runs-and-where-data-lives).
+
 ## Run a tracked edit in Word
 
 Use Node 22+ and the pnpm version pinned in `package.json`. Start with a blank,

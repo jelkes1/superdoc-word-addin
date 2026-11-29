@@ -12,6 +12,14 @@ This reference is not an Office.js runtime compatibility layer. It does not
 replace `Word.run`, `load`, `sync`, authentication or the host manifest by
 changing an import.
 
+## Choose the deployment and data boundary
+
+Run the SDK and Document API in your backend. Your application owns DOCX storage,
+retention, permissions and model calls. Word still manages its active document.
+The local reference keeps temporary checkpoints in memory, while a production
+application supplies durable storage. Review the [data boundary](SHARED-WORKFLOW.md#where-the-document-work-runs-and-where-data-lives)
+before adding a model provider or private documents.
+
 ## Run the first tracked edit in Word
 
 Start with the [Word-first quickstart](../README.md#run-a-tracked-edit-in-word):

@@ -69,6 +69,27 @@ metadata rewrites while retaining text, revision placement, author, formatting
 and structure. Word range preconditions are unchanged. Unexpected
 serialization differences hold for inspection; they are not silently accepted.
 
+## Where the document work runs and where data lives
+
+Self-host the SuperDoc SDK in your application backend. Its Document API finds
+passages, prepares tracked edits, inspects results and saves DOCX output there.
+The browser editor runs in your application’s client. Office.js connects the
+Word pane to the active file; Word manages that file and its configured storage.
+Your application controls backend DOCX storage, retention, access and review.
+
+This local reference keeps temporary DOCX checkpoints and policy in the backend’s
+memory. Restarting loses those sessions. A production application needs its own
+durable storage and authorization; a checkpoint code is not an access token.
+SuperDoc document processing in this deployment does not require uploading the
+DOCX to a SuperDoc-hosted processing service.
+
+Your application also chooses the model and what document context to send it.
+An external model provider is a separate data destination. Optional model mode
+in this reference sends document content and the prompt to its configured
+provider. The scripted quickstart makes no model calls. Self-hosting the SDK
+does not automatically keep content local if your application calls an external
+model or storage service.
+
 ## Limits and recovery
 
 This is a single-operator local reference: eight in-memory sessions, 3 MB per
