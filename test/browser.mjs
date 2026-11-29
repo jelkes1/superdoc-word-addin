@@ -21,7 +21,7 @@ try {
   });
   for (const [name, engine, width, height] of [['chromium-desktop',chromium,1440,1100],['chromium-phone',chromium,390,844],['webkit-phone',webkit,390,844]]) {
     const browser = await engine.launch({ headless:true });
-    const context = await browser.newContext({ ignoreHTTPSErrors:true, viewport:{width,height}, deviceScaleFactor:3 });
+    const context = await browser.newContext({ ignoreHTTPSErrors:true, viewport:{width,height}, deviceScaleFactor:3, hasTouch:width<768, isMobile:width<768 });
     const page = await context.newPage(), requests = [], errors = [];
     page.on('request', request => { if (!request.url().startsWith('https://localhost:3000/') && !request.url().startsWith('blob:') && !request.url().startsWith('data:')) requests.push(request.url()); });
     page.on('pageerror', error => errors.push(String(error)));
@@ -31,6 +31,10 @@ try {
       await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Ready.'), null, {timeout:30_000});
       await page.getByRole('button', {name:'Start synthetic agreement'}).click();
       await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Synthetic agreement ready'), null, { timeout:30_000 });
+      const writingAssistance = await page.locator('.ts-ime').evaluate(element => ({spellcheck:element.spellcheck,autocorrect:element.getAttribute('autocorrect'),autocapitalize:element.getAttribute('autocapitalize')}));
+      assert.equal(writingAssistance.spellcheck,true,'the document input must opt into browser spellcheck');
+      assert.equal(writingAssistance.autocorrect,width<768?'on':'off');
+      assert.equal(writingAssistance.autocapitalize,width<768?'sentences':'off');
       assert.equal(await page.locator('#mode option[value=model]').isDisabled(), true);
       const code = await page.locator('#code').inputValue();
       await page.getByRole('button',{name:'Prepare proposal'}).click();
@@ -53,7 +57,7 @@ try {
       const geometry = await page.evaluate(() => ({viewport:innerWidth,width:document.documentElement.scrollWidth}));assert.ok(geometry.width <= geometry.viewport+1,JSON.stringify(geometry));
       await page.screenshot({path:path.join(out,`${name}-tracked.png`),fullPage:true});
       assert.deepEqual(requests,[]);assert.deepEqual(errors,[]);
-      results.push({name,width,height,scale:3,declinePreservedRevision:true,approvedTrackedRevision:acceptedCode.split(':')[1],trackedDocx:true,identityRetained:true,requests,errors,geometry});
+      results.push({name,width,height,scale:3,writingAssistance,nativeDictionaryQualified:false,declinePreservedRevision:true,approvedTrackedRevision:acceptedCode.split(':')[1],trackedDocx:true,identityRetained:true,requests,errors,geometry});
     } catch (error) {
       await page.screenshot({path:path.join(out,`${name}-failed.png`),fullPage:true}).catch(()=>{});
       const failure = {name,status:await page.locator('#status').innerText().catch(()=>''),errors,requests,error:String(error)};
