@@ -6,40 +6,40 @@ Word window. This reference shares application policy and a versioned DOCX
 checkpoint between those surfaces. It does not emulate Office.js or provide
 production real-time coauthoring.
 
-## Run without a model key
+## Start in Word without a model key
 
-Use Node 22 or later and pnpm 11.28.12. Run `pnpm install --frozen-lockfile`,
-`pnpm certs`, then `pnpm dev`. The normal certificate installer may request
-permission to trust its localhost development certificate. The server listens
-on loopback HTTPS port 3000. Do not expose it to a network or change its host
-and origin guards to turn it into a hosted service.
+Follow [Run a tracked edit in Word](../README.md#run-a-tracked-edit-in-word).
+Install with Node 22+ and pinned pnpm 11.28.12, trust the local development
+certificate with `pnpm certs`, and run `pnpm dev` on the Word PC. Sideload the
+manifest through the normal Windows catalog process. Keep loopback HTTPS port
+3000 and the existing Origin/Host guards.
 
-Open <https://localhost:3000/reference.html>. Start the synthetic agreement.
-Its payment clause says 60 days. The account policy in `src/server/sample.ts`
-requires a 30-day proposal. Preparing a proposal runs deterministic SDK code,
-not an LLM. Declining it leaves the source and shared checkpoint unchanged.
-Approving it publishes tracked edits. It does not accept those revisions.
+Start the synthetic agreement **inside the Word pane**, copy its checkpoint code,
+download the DOCX and open it in Word. Reopen the pane in that file and load the
+code before preparing the scripted proposal. Its payment clause starts at
+60 days. The server's synthetic policy proposes 30 days through deterministic
+SDK operations. No LLM or provider key is needed. Preparation and decline leave
+Word unchanged; approval applies tracked edits, not revision acceptance.
+Inspect the pending changes and save the DOCX in Word.
 
-To try a model, set `OPENAI_API_KEY` only in the backend environment and restart.
-Choose the optional model mode deliberately. The reference currently selects
-`gpt-5.4`, disables response storage and automatic SDK retries, and supplies the
-same `full` preset and tracked-edit policy to tools, prompt and dispatch.
-Your model chooses proposed edits. SuperDoc provides document context,
-operations and results. A correct operation does not establish that the model
-chose the right wording or completed the user's task.
+## Continue in your application's editor
 
-## Continue in Word
+Choose **Save shared checkpoint** in the Word pane and copy the new code.
+Open <https://localhost:3000/reference.html> in the browser and load that code.
+The editor loads the saved state. Your backend operations, policy and agent
+tools can serve both surfaces; the Word connector and browser integration are
+separate. There is no automatic cross-surface polling or live coauthoring.
+A separate Word review action can accept or reject revisions before saving a
+new checkpoint. Do not confuse proposal approval with that review decision.
 
-1. Download the shared DOCX and record its checkpoint code.
-2. Open that DOCX in desktop Word and sideload the included `manifest.xml`
-   using the [normal Office development process](https://learn.microsoft.com/office/dev/add-ins/testing/sideload-office-add-ins-for-testing).
-3. Open the SuperDoc task pane. Load the same checkpoint code.
-4. Prepare a scripted or optional model proposal. Review it before applying.
-5. Approve once. The adapter checks affected Word ranges again, then inserts
-   only supported body fragments. Accept or reject tracked changes separately
-   with Word's review tools. Save your DOCX.
-6. Save a shared checkpoint and load its new code in the browser. Loading is
-   an explicit handoff. There is no automatic cross-surface polling.
+## Add your own model deliberately
+
+Set `OPENAI_API_KEY` only in the backend environment and restart. Choose optional
+model mode deliberately. The reference selects `gpt-5.4`, disables response
+storage and automatic SDK retries, and supplies the same `full` preset and
+tracked-edit policy to tools, prompt and dispatch. Your model chooses proposed
+edits. SuperDoc provides document context, operations and results. A correct
+operation does not establish that the model chose the right wording.
 
 The fragment bridge requires desktop Word with WordApi 1.5 and
 CompressedFile 1.1. Some task-map recipes need higher requirement sets, including

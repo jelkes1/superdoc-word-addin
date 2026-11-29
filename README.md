@@ -1,27 +1,20 @@
 # SuperDoc Word Add-in
 
-A shared Word and browser evaluation reference. Keep your application context,
-document identity and review policy behind one local backend. Use SuperDoc for
-DOCX operations and a browser editor, and Office.js for the supported Word
-fragment handoff. This is a snapshot workflow, not live coauthoring or an
-Office.js compatibility layer.
+Build agentic editing into Word, then bring the same document tools into your
+application. This reference starts with a Word add-in and a scripted tracked
+replacement. Your model, prompts, application context and review policy stay
+in your application. SuperDoc supplies DOCX operations and agent tools.
 
-The default synthetic payment review needs **no model key**. Prepare a proposal,
-approve its tracked edits, then accept or reject those revisions as a separate
-human action. Optional OpenAI mode uses your server-side key and the `full`
-tool preset with tracked-edit enforcement. Your application owns the model
-calls, policy, authorization, persistence and review decisions.
+Move supported document operations into SuperDoc. The reference Word connector
+captures the document and applies supported changes to the open file. Your
+backend document logic can also serve an in-app editor. Office.js remains the
+Word host interface. This is a saved-checkpoint workflow, not an import-swap
+compatibility layer or live coauthoring.
 
-## Migrate an existing Word add-in first
+## Run a tracked edit in Word
 
-Keep your task pane, ribbon, identity, model and approval UX. Move supported
-DOCX inspection and editing into your application backend using SuperDoc, while
-retaining Office.js for the open Word host. An embedded editor is optional.
-Start with [the add-in migration guide](docs/MIGRATE-AN-ADDIN.md), then use the
-[production adoption and qualification checklist](docs/PRODUCTION-ADOPTION.md).
-This is an agent-assisted port, not unchanged Office.js source compatibility.
-
-## Start with the working reference
+Use Node 22+ and the pnpm version pinned in `package.json`. Start with a blank,
+disposable document in supported Windows desktop Word. No model key is needed.
 
 ```sh
 pnpm install --frozen-lockfile
@@ -29,17 +22,43 @@ pnpm certs
 pnpm dev
 ```
 
-Open `https://localhost:3000/reference.html`. Start the synthetic agreement,
-prepare the scripted proposal, then approve or decline it. No model request
-runs automatically. The synthetic policy stays on the server, outside the DOCX.
-The browser document input enables spellcheck, plus touch autocorrect and
-sentence capitalization. Browser checks verify these opt-in settings; native
-dictionary suggestions and physical keyboard behavior require device checks.
+1. Trust the local development certificate through the normal installer, then
+   [sideload `manifest.xml`](AGENTS.md#sideload-in-word-on-windows). Its entry
+   point is `https://localhost:3000/reference.html?surface=word` on the same PC.
+2. Open the SuperDoc pane and choose **Start synthetic agreement**. Copy the
+   checkpoint code before switching documents.
+3. Choose **Download DOCX**, open that file in Word, then open the
+   SuperDoc pane there. Paste the copied code and choose **Load checkpoint**.
+4. Choose **Prepare proposal** in scripted mode. The payment clause starts at
+   60 days; the server's synthetic policy proposes 30 days. No model is called
+   and preparing the proposal leaves Word unchanged.
+5. Review the proposal. Choose **Approve tracked proposal** once to apply it as
+   tracked edits. Declining leaves the document unchanged. Applying a proposal
+   does not accept its tracked revisions.
+6. Inspect the pending replacement in Word's Review tools and save the DOCX.
+   Accept or reject revisions only as a separate review decision.
+7. Choose **Save shared checkpoint** and copy its new code. To continue in your
+   app, open `https://localhost:3000/reference.html`, load that code and inspect
+   the saved state in the browser editor. This is an explicit handoff.
 
-For desktop Word, sideload `manifest.xml`, open the shared checkpoint's DOCX,
-and paste its `document ID:revision` code into the task pane. Save a checkpoint
-before continuing on the other surface. Stale revisions refuse; interrupted
-Word applies hold for inspection instead of replaying a possible partial write.
+A stale code refuses. An interrupted or uncertain Word write holds for inspection,
+never automatic replay. Follow [setup and recovery](docs/SHARED-WORKFLOW.md) if
+the pane, certificate or checkpoint is not ready. The local backend is an
+in-memory evaluation service, not production hosting.
+
+## Port your existing add-in, then extend into your app
+
+Keep your task pane, ribbon, identity, model and approval UX. Start with
+[one supported document workflow](docs/MIGRATE-AN-ADDIN.md), then use the
+[production adoption checklist](docs/PRODUCTION-ADOPTION.md). Reuse backend
+operations and agent tools when adding an embedded editor; each editing surface
+retains its own integration and review controls.
+
+The default synthetic review needs **no model key**. Optional OpenAI mode uses
+your server-side key and the `full` tool preset with tracked-edit enforcement.
+Your application owns model calls, authorization, persistence and review policy.
+The browser input enables spellcheck and touch autocorrect; native dictionary
+suggestions and physical keyboard behavior require separate device checks.
 
 - [Shared workflow, setup and recovery](docs/SHARED-WORKFLOW.md)
 - [Eight Office.js and SDK task recipes](docs/OFFICEJS-TASK-MAP.md)

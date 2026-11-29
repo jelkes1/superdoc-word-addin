@@ -6,6 +6,8 @@ Pinned dependencies: @superdoc/sdk 2.33.0; browser editor superdoc 2.36.0.
 
 SDK execution, browser workspace checks and native Word execution are separate. The November 29 Windows Word evaluation records eight Office.js recipe passes and one scripted shared workflow; read the dated proof for its source and host limits. Adapter support is narrower than either API. Check current CI results with the source revision you use.
 
+Start with [Run a tracked edit in Word](../README.md#run-a-tracked-edit-in-word). The shared connector demonstrates a tracked body-paragraph replacement and saved checkpoint handoff. The eight SDK recipes and eight independent Office.js recipes are separate evidence, not eight connector migrations.
+
 ## Find your task
 
 | Office.js member | Task and SDK operation |

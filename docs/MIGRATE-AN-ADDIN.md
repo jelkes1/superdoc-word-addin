@@ -5,13 +5,22 @@ editing and review operations behind your application API. Keep Office.js for
 the open Word host: task-pane lifecycle, document capture, tracked host ranges,
 supported fragment application, ribbon commands and host-specific UI.
 
-An embedded editor is optional. Start by improving the add-in your users
-already use, then share document operations with an in-app editor if needed.
+Start with the add-in your users already use, then reuse backend document
+operations and agent tools when you add an in-app editor. Each surface keeps
+its own integration and review controls.
 This reference is not an Office.js runtime compatibility layer. It does not
 replace `Word.run`, `load`, `sync`, authentication or the host manifest by
 changing an import.
 
-## Get a verified result before porting a private document
+## Run the first tracked edit in Word
+
+Start with the [Word-first quickstart](../README.md#run-a-tracked-edit-in-word):
+create the synthetic agreement in the pane, open its downloaded DOCX in Word,
+prepare the scripted 60-to-30-day proposal, approve its tracked replacement,
+inspect revisions and save. Then load a saved checkpoint in the browser editor.
+No model key is needed. Keep proposal approval separate from accepting revisions.
+
+## Inspect SDK tasks before porting a private document
 
 From a clone of this repository:
 
