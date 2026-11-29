@@ -30,6 +30,10 @@ Regenerate `docs/OFFICEJS-TASK-MAP.md` with `pnpm task-map`. Preserve separate S
 browser, native Word and adapter-support evidence. Do not call a snapshot
 handoff live coauthoring. New or changed browser code must pass production-built
 Chromium and WebKit checks, retain tracked DOCX output, and keep telemetry off.
+Keep browser writing assistance enabled on the document input: spellcheck on,
+with autocorrect and sentence capitalization on touch devices. Assert the SDK's
+actual editable input attributes in desktop and touch browser checks. These
+checks do not establish native dictionary or physical keyboard behavior.
 
 ## Install and run the add-in
 

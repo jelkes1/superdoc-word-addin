@@ -23,6 +23,9 @@ pnpm dev
 Open `https://localhost:3000/reference.html`. Start the synthetic agreement,
 prepare the scripted proposal, then approve or decline it. No model request
 runs automatically. The synthetic policy stays on the server, outside the DOCX.
+The browser document input enables spellcheck, plus touch autocorrect and
+sentence capitalization. Browser checks verify these opt-in settings; native
+dictionary suggestions and physical keyboard behavior require device checks.
 
 For desktop Word, sideload `manifest.xml`, open the shared checkpoint's DOCX,
 and paste its `document ID:revision` code into the task pane. Save a checkpoint

@@ -31,10 +31,13 @@ try {
       await page.waitForFunction(() => document.querySelector('#status').textContent.startsWith('Ready.'), null, {timeout:30_000});
       await page.getByRole('button', {name:'Start synthetic agreement'}).click();
       await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Synthetic agreement ready'), null, { timeout:30_000 });
-      const writingAssistance = await page.locator('.ts-ime').evaluate(element => ({spellcheck:element.spellcheck,autocorrect:element.getAttribute('autocorrect'),autocapitalize:element.getAttribute('autocapitalize')}));
+      const writingAssistance = await page.locator('.ts-ime').evaluate(element => ({maxTouchPoints:navigator.maxTouchPoints,spellcheck:element.spellcheck,autocorrect:element.getAttribute('autocorrect'),autocapitalize:element.getAttribute('autocapitalize')}));
       assert.equal(writingAssistance.spellcheck,true,'the document input must opt into browser spellcheck');
-      assert.equal(writingAssistance.autocorrect,width<768?'on':'off');
-      assert.equal(writingAssistance.autocapitalize,width<768?'sentences':'off');
+      // WebKit's touch-event emulation can report zero maxTouchPoints. Assert
+      // the actual capability used by the app, not a viewport-width surrogate.
+      if(name==='chromium-phone') assert.ok(writingAssistance.maxTouchPoints>0);
+      assert.equal(writingAssistance.autocorrect,writingAssistance.maxTouchPoints>0?'on':'off');
+      assert.equal(writingAssistance.autocapitalize,writingAssistance.maxTouchPoints>0?'sentences':'off');
       assert.equal(await page.locator('#mode option[value=model]').isDisabled(), true);
       const code = await page.locator('#code').inputValue();
       await page.getByRole('button',{name:'Prepare proposal'}).click();

@@ -7,9 +7,10 @@ export async function openEditor(base64: string): Promise<void> {
   if (currentUrl) URL.revokeObjectURL(currentUrl);
   const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
   currentUrl = URL.createObjectURL(new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" }));
+  const touch = navigator.maxTouchPoints > 0;
   await new Promise<void>((resolve, reject) => {
     const timeout = setTimeout(() => reject(new Error("The browser editor did not become ready.")), 30_000);
-    editor = new SuperDoc({ selector: "#editor", toolbar: "#toolbar", document: currentUrl!, documentMode: "editing", zoom: { mode: "fit-width", fitWidth: { min: 20, max: 100 } }, user: { name: "Application reviewer", email: "reviewer@example.test" }, telemetry: { enabled: false }, onReady: () => { clearTimeout(timeout); resolve(); }, onException: () => { clearTimeout(timeout); reject(new Error("The browser editor could not open this DOCX.")); } });
+    editor = new SuperDoc({ selector: "#editor", toolbar: "#toolbar", document: currentUrl!, documentMode: "editing", zoom: { mode: "fit-width", fitWidth: { min: 20, max: 100 } }, interaction: { writingAssistance: { spellcheck: true, autocorrect: touch, autocapitalize: touch ? "sentences" : "off" } }, user: { name: "Application reviewer", email: "reviewer@example.test" }, telemetry: { enabled: false }, onReady: () => { clearTimeout(timeout); resolve(); }, onException: () => { clearTimeout(timeout); reject(new Error("The browser editor could not open this DOCX.")); } });
   });
 }
 export function setReadOnly(value: boolean): void { editor?.setDocumentMode(value ? "viewing" : "editing"); }
