@@ -45,7 +45,10 @@ The [saved Word corpus proof](../test/fixtures/migration-corpus/word-roundtrip-p
 records 24 synthetic SDK outputs opened and saved by Microsoft Word
 16.0.17928.20392 on November 29, 2026, then reopened in the SDK. Visible body text,
 comment bodies/anchors/metadata, other reviewers' revisions and both sides of
-the proposed tracked replacement survived. Its linked ZIP includes the saved
+the proposed tracked replacement survived. Checks also retain table rows/cells
+and their text, named-control tags/titles/values, and native numbering semantics.
+Each file receives one payment-clause replacement; these other structures are
+preserved rather than edited in this corpus pass. Its linked ZIP includes the saved
 files and native receipts without local paths. This automated Save As suppresses
 alerts. It does not qualify interactive repair dialogs, every DOCX feature,
 the live task pane, all bridge operations or customer production scale.

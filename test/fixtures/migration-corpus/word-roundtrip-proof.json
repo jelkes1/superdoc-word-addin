@@ -21,7 +21,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "task-tracked-replacement",
@@ -37,7 +40,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "task-numbered-clause",
@@ -53,7 +59,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "task-review-context",
@@ -69,7 +78,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "task-table-cell",
@@ -85,7 +97,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "task-named-control",
@@ -101,7 +116,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "task-decide-revision",
@@ -117,7 +135,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "task-save-handoff",
@@ -131,7 +152,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-01",
@@ -150,7 +174,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-02",
@@ -170,7 +197,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-03",
@@ -189,7 +219,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-04",
@@ -209,7 +242,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-05",
@@ -228,7 +264,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-06",
@@ -248,7 +287,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-07",
@@ -267,7 +309,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-08",
@@ -287,7 +332,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-09",
@@ -306,7 +354,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-10",
@@ -326,7 +377,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-11",
@@ -345,7 +399,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-12",
@@ -365,7 +422,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-13",
@@ -384,7 +444,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-14",
@@ -404,7 +467,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-15",
@@ -423,7 +489,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     },
     {
       "id": "combined-16",
@@ -443,7 +512,10 @@
       "fullVisibleBodyTextPreserved": true,
       "commentsBodiesAnchorsMetadataPreserved": true,
       "otherReviewerChangesPreserved": true,
-      "insertionAndDeletionMarkupPreserved": true
+      "insertionAndDeletionMarkupPreserved": true,
+      "tableShapeAndCellTextPreserved": true,
+      "namedControlTagTitleAndValuePreserved": true,
+      "numberedParagraphSemanticsPreserved": true
     }
   ],
   "archive": {
@@ -456,5 +528,11 @@
     "This automated Word service suppresses alerts. It is not proof of interactive repair-dialog behavior.",
     "These24 focused/combined synthetic files cover the stated text, tables, numbering, controls, comments and revisions. Images, headers, advanced fields and every DOCX feature are not qualified.",
     "The live add-in task pane, all eight native Office recipes, every bridge task, other Word hosts, production backend, performance and customer-scale rollout require separate evidence."
+  ],
+  "operationScope": "One tracked payment-clause replacement per file. Other structures are preserved, not mutated, in this corpus pass.",
+  "additionalSemanticComparison": [
+    "table row/cell shape and cell text",
+    "named-control tag, title and value",
+    "numbered paragraph text, level, format, pattern and start; IDs may normalize"
   ]
 }
