@@ -1,8 +1,42 @@
 # SuperDoc Word Add-in
 
-A desktop Microsoft Word task pane with agent chat. Each message exports the
-current DOCX, sends it to a local backend agent, edits it through the SuperDoc
-SDK, and applies changed body fragments to the open Word document with Office.js.
+A shared Word and browser evaluation reference. Keep your application context,
+document identity and review policy behind one local backend. Use SuperDoc for
+DOCX operations and a browser editor, and Office.js for the supported Word
+fragment handoff. This is a snapshot workflow, not live coauthoring or an
+Office.js compatibility layer.
+
+The default synthetic payment review needs **no model key**. Prepare a proposal,
+approve its tracked edits, then accept or reject those revisions as a separate
+human action. Optional OpenAI mode uses your server-side key and the `full`
+tool preset with tracked-edit enforcement. Your application owns the model
+calls, policy, authorization, persistence and review decisions.
+
+## Start with the working reference
+
+```sh
+pnpm install --frozen-lockfile
+pnpm certs
+pnpm dev
+```
+
+Open `https://localhost:3000/reference.html`. Start the synthetic agreement,
+prepare the scripted proposal, then approve or decline it. No model request
+runs automatically. The synthetic policy stays on the server, outside the DOCX.
+
+For desktop Word, sideload `manifest.xml`, open the shared checkpoint's DOCX,
+and paste its `document ID:revision` code into the task pane. Save a checkpoint
+before continuing on the other surface. Stale revisions refuse; interrupted
+Word applies hold for inspection instead of replaying a possible partial write.
+
+- [Shared workflow, setup and recovery](docs/SHARED-WORKFLOW.md)
+- [Eight Office.js and SDK task recipes](docs/OFFICEJS-TASK-MAP.md)
+- [Machine-readable task map](recipes/tasks.json)
+- [Maintained Node.js SDK guide](https://docs.superdoc.dev/agents/automation/node-sdk/)
+
+Pinned dependencies: `@superdoc/sdk` 2.33.0 and browser editor `superdoc` 2.36.0.
+SDK checks and browser tests are separate from native Word verification. See
+the proof boundaries in the workflow guide before reusing this reference.
 
 Based on SuperDoc's [Embedded Agent Word Add-in](https://github.com/superdoc/docx-embedded-agents/tree/5bb32d96b500e5a01b9c570adac95a00b7f56025/agent-word-addin).
 The manifest and compressed-file export started from that example. The chat
@@ -23,12 +57,16 @@ dependencies to copy, how to connect your agent and API, and how to choose
 fragment updates or explicit full-document replacement.
 
 Clone this repository, then follow [AGENTS.md](AGENTS.md#install-and-run-the-add-in)
-to install dependencies, configure the backend key, and sideload the manifest:
+to install dependencies and sideload the manifest. A backend key is needed only
+for optional model mode:
 
 ```sh
-git clone https://github.com/mattConnHarbour/superdoc-word-addin.git
+git clone --branch codex/word-web-shared-workflow-20261128 https://github.com/jelkes1/superdoc-word-addin.git
 cd superdoc-word-addin
 ```
+
+This evaluation branch extends the original repository linked above. Its pull
+request and verification status are separate from an upstream release.
 
 ## Document flow and change tracking
 

@@ -1,0 +1,156 @@
+import { createHash, randomUUID } from "node:crypto";
+import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
+import { z } from "zod";
+import { strFromU8 } from "fflate";
+import { ADDIN_ORIGIN, RUN_TIMEOUT_MS, type RunRequest, type RunResponse } from "../contract.js";
+import { blocks, canonical, mainDocument, parseXml, unpack } from "../ooxml.js";
+import { SAMPLE_POLICY, sampleDocx, runScriptedReview } from "./sample.js";
+
+const MAX_BYTES = 3 * 1024 * 1024;
+const base64 = z.string().min(4).max(4 * Math.ceil(MAX_BYTES / 3)).regex(/^[A-Za-z0-9+/]+={0,2}$/u);
+const identity = z.object({ sessionId: z.uuid(), revision: z.number().int().positive() }).strict();
+const capture = identity.extend({ documentBase64: base64 });
+const proposalRequest = capture.extend({ mode: z.enum(["scripted", "model"]), prompt: z.string().trim().min(1).max(12_000) }).strict();
+const proposalIdentity = identity.extend({ proposalId: z.uuid() }).strict();
+const commitRequest = proposalIdentity.extend({ lease: z.uuid(), documentBase64: base64.optional() }).strict();
+type Runner = (request: RunRequest, signal: AbortSignal) => Promise<RunResponse>;
+type Proposal = { id: string; response: RunResponse; baseline: string; state: "review" | "applying" | "uncertain"; lease?: string };
+type Session = { id: string; revision: number; documentBase64: string; updatedAt: number; proposal?: Proposal; busy: boolean; lastCommit?: { proposalId: string; lease: string; revision: number } };
+
+function bytes(value: string): Buffer {
+  const result = Buffer.from(value, "base64");
+  if (result.length > MAX_BYTES || result.length < 4 || result.toString("base64") !== value || result.readUInt32LE(0) !== 0x04034b50) throw new Error("Invalid DOCX.");
+  return result;
+}
+// A DOCX ZIP's serialization changes when Word saves it. Compare normalized body
+// XML for the snapshot handoff, never a package-byte hash against a Word range.
+export function bodyDigest(value: string): string {
+  const body = blocks(mainDocument(unpack(bytes(value)))).map(canonical);
+  return createHash("sha256").update(JSON.stringify(body)).digest("hex");
+}
+function requireDocumentIdentity(value: string, id: string): void {
+  const part = unpack(bytes(value))["customXml/superdoc-reference.xml"];
+  const reference = part ? parseXml(strFromU8(part)).documentElement : null;
+  if (reference?.namespaceURI !== "urn:superdoc:local-reference:v1" || reference.getAttribute("documentId") !== id) throw new Error("This DOCX does not belong to the shared document. Open the downloaded shared checkpoint first.");
+}
+
+export class WorkflowStore {
+  private readonly sessions = new Map<string, Session>();
+  constructor(private readonly now = Date.now) {}
+  create(): Session {
+    for (const [id, session] of this.sessions) if (this.now() - session.updatedAt > 60 * 60_000 && !session.busy && session.proposal?.state !== "applying" && session.proposal?.state !== "uncertain") this.sessions.delete(id);
+    if (this.sessions.size >= 8) throw new Error("Session capacity reached. Restart this local demonstration after saving your work.");
+    const id = randomUUID();
+    const session: Session = { id, revision: 1, documentBase64: Buffer.from(sampleDocx(id)).toString("base64"), updatedAt: this.now(), busy: false };
+    this.sessions.set(session.id, session);
+    return session;
+  }
+  read(id: string): Session {
+    const session = this.sessions.get(id);
+    if (!session) throw new Error("Session not found. This local reference does not persist across server restarts.");
+    return session;
+  }
+  current(id: string, revision: number): Session {
+    const session = this.read(id);
+    if (session.revision !== revision) throw new Error("Revision conflict. Save your local file before loading the latest shared checkpoint.");
+    if (session.busy || session.proposal?.state === "applying" || session.proposal?.state === "uncertain") throw new Error("This session is applying an edit or needs manual recovery. Do not retry the edit.");
+    return session;
+  }
+  checkpoint(id: string, revision: number, documentBase64: string): Session {
+    const session = this.current(id, revision);
+    requireDocumentIdentity(documentBase64, id);
+    bodyDigest(documentBase64);
+    session.documentBase64 = documentBase64;
+    session.revision += 1;
+    session.updatedAt = this.now();
+    delete session.proposal;
+    return session;
+  }
+  async propose(input: z.infer<typeof proposalRequest>, run: Runner, signal: AbortSignal): Promise<Session> {
+    const session = this.current(input.sessionId, input.revision);
+    requireDocumentIdentity(input.documentBase64, session.id);
+    // The active surface is permitted to include its unsaved edits only against
+    // the revision it actually loaded. A concurrent checkpoint invalidates it.
+    const baseline = bodyDigest(input.documentBase64);
+    session.busy = true;
+    try {
+      const request = { requestId: randomUUID(), documentBase64: input.documentBase64, prompt: input.prompt, history: [] };
+      const response = await run(request, signal);
+      signal.throwIfAborted();
+      if (response.requestId !== request.requestId || response.sourceDigest !== createHash("sha256").update(bytes(input.documentBase64)).digest("hex")) throw new Error("Proposal identity did not match.");
+      bodyDigest(response.documentBase64);
+      requireDocumentIdentity(response.documentBase64, session.id);
+      session.proposal = { id: randomUUID(), response, baseline, state: "review" };
+      session.updatedAt = this.now();
+      return session;
+    } finally { session.busy = false; }
+  }
+  reserve(id: string, revision: number, proposalId: string, currentDocument: string): string {
+    const session = this.current(id, revision);
+    const proposal = session.proposal;
+    if (!proposal || proposal.id !== proposalId || proposal.state !== "review") throw new Error("Proposal not available.");
+    if (proposal.response.unsupportedReason) throw new Error("The Word fragment adapter cannot apply this proposal.");
+    if (bodyDigest(currentDocument) !== proposal.baseline) throw new Error("The local document changed during review. Generate a new proposal.");
+    proposal.state = "applying";
+    proposal.lease = randomUUID();
+    return proposal.lease;
+  }
+  finish(id: string, revision: number, proposalId: string, lease: string, appliedDocument?: string): Session {
+    const session = this.read(id);
+    if (session.lastCommit?.proposalId === proposalId && session.lastCommit.lease === lease) return session;
+    const proposal = session.proposal;
+    if (session.revision !== revision || proposal?.id !== proposalId || proposal.state !== "applying" || proposal.lease !== lease) throw new Error("Apply receipt does not match this session.");
+    const output = appliedDocument ?? proposal.response.documentBase64;
+    requireDocumentIdentity(output, id);
+    if (bodyDigest(output) !== bodyDigest(proposal.response.documentBase64)) {
+      proposal.state = "uncertain";
+      throw new Error("The applied document differs from the proposal. Save both versions and inspect before continuing.");
+    }
+    session.documentBase64 = output;
+    session.revision += 1;
+    session.updatedAt = this.now();
+    session.lastCommit = { proposalId, lease, revision: session.revision };
+    delete session.proposal;
+    return session;
+  }
+  stop(id: string, revision: number, proposalId: string, uncertain: boolean): Session {
+    const session = this.read(id);
+    if (session.revision !== revision || session.proposal?.id !== proposalId) throw new Error("Proposal no longer current.");
+    if (session.busy) throw new Error("An operation is still running.");
+    if (uncertain) session.proposal.state = "uncertain";
+    else if (session.proposal.state === "review") delete session.proposal;
+    else throw new Error("An apply already started. Save both versions and inspect; do not replay it.");
+    return session;
+  }
+}
+
+function view(session: Session) {
+  return { sessionId: session.id, revision: session.revision, documentBase64: session.documentBase64, policy: SAMPLE_POLICY, proposal: session.proposal ? { id: session.proposal.id, state: session.proposal.state, response: session.proposal.response } : null, persistence: "Local memory only. Download your DOCX before restarting.", liveSync: false };
+}
+
+export function workflowRouter(model?: Runner, store = new WorkflowStore()) {
+  const app = new Hono();
+  app.use("*", bodyLimit({ maxSize: 4 * Math.ceil(MAX_BYTES / 3) + 100_000, onError: (c) => c.json({ error: "This reference accepts DOCX files up to 3 MB." }, 413) }));
+  app.use("*", async (c, next) => {
+    if (c.req.header("origin") !== ADDIN_ORIGIN || !c.req.header("content-type")?.startsWith("application/json")) return c.json({ error: "Use the local reference UI." }, 403);
+    try { await next(); } catch (error) {
+      // Validation/conflict messages contain no document content or provider text.
+      const message = error instanceof z.ZodError ? "Invalid workflow request." : error instanceof Error && !c.req.path.endsWith("/propose") ? error.message : "The proposal did not complete. The shared document was not changed.";
+      return c.json({ error: message }, 409);
+    }
+  });
+  app.post("/create", async (c) => { z.object({}).strict().parse(await c.req.json()); return c.json(view(store.create())); });
+  app.post("/read", async (c) => { const input = identity.parse(await c.req.json()); return c.json(view(store.read(input.sessionId))); });
+  app.post("/checkpoint", async (c) => { const input = capture.strict().parse(await c.req.json()); return c.json(view(store.checkpoint(input.sessionId, input.revision, input.documentBase64))); });
+  app.post("/propose", async (c) => {
+    const input = proposalRequest.parse(await c.req.json());
+    const runner = input.mode === "scripted" ? runScriptedReview : model;
+    if (!runner) return c.json({ error: "Optional model mode requires the server's OPENAI_API_KEY. Scripted mode needs no key." }, 503);
+    return c.json(view(await store.propose(input, runner, AbortSignal.any([c.req.raw.signal, AbortSignal.timeout(RUN_TIMEOUT_MS)]))));
+  });
+  app.post("/reserve", async (c) => { const input = proposalIdentity.extend({ documentBase64: base64 }).parse(await c.req.json()); return c.json({ lease: store.reserve(input.sessionId, input.revision, input.proposalId, input.documentBase64) }); });
+  app.post("/finish", async (c) => { const input = commitRequest.parse(await c.req.json()); return c.json(view(store.finish(input.sessionId, input.revision, input.proposalId, input.lease, input.documentBase64))); });
+  app.post("/stop", async (c) => { const input = proposalIdentity.extend({ uncertain: z.boolean() }).parse(await c.req.json()); return c.json(view(store.stop(input.sessionId, input.revision, input.proposalId, input.uncertain))); });
+  return app;
+}

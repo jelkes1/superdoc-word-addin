@@ -5,6 +5,27 @@ its code into another application. [README.md](README.md) explains the document
 flow, snapshot timing, supported features, and limits. Paths below are relative
 to this repository root.
 
+## Shared reference maintenance
+
+The default manifest opens the Word/browser checkpoint reference documented in
+`docs/SHARED-WORKFLOW.md`. Its scripted synthetic review needs no model key.
+An OpenAI key is optional and must remain server-side. Keep the application
+policy outside the DOCX and use the same `full` preset plus enforced tracked
+mode for tool selection, prompt and dispatch. Proposal approval and accepting
+or rejecting tracked revisions are separate actions.
+
+Preserve document identity, revision guards, apply reservations and idempotent
+completion. An unknown Word write must hold, not retry automatically. Do not
+turn a failed tool receipt or incomplete batch into a published proposal.
+Resolve native revision sidecars through native revision ownership; comments,
+bookmarks, unsupported stories and unresolved IDs must still refuse.
+
+Maintain the eight tasks in `recipes/tasks.json` and both recipe source files.
+Regenerate `docs/OFFICEJS-TASK-MAP.md` with `pnpm task-map`. Preserve separate SDK,
+browser, native Word and adapter-support evidence. Do not call a snapshot
+handoff live coauthoring. New or changed browser code must pass production-built
+Chromium and WebKit checks, retain tracked DOCX output, and keep telemetry off.
+
 ## Install and run the add-in
 
 Use Node 22+, the pnpm version pinned in `package.json`, and desktop Word supporting WordApi 1.5 and CompressedFile
@@ -15,7 +36,7 @@ pnpm install --frozen-lockfile
 [ -f .env ] || cp .env.example .env
 ```
 
-Set `OPENAI_API_KEY` in the local `.env`; preserve an existing key. Never put it
+For optional model mode, set `OPENAI_API_KEY` in the local `.env`; preserve an existing key. Never put it
 in the manifest, browser bundle, source control, or diagnostic output. Then run:
 
 ```sh
