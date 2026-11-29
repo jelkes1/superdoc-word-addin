@@ -86,15 +86,16 @@ directory refuses. This runs no Word host, browser or model and installs no
 certificate. The map's per-task notes explain host requirements, direct versus
 tracked operations, expected results, limitations and failure recovery.
 
-Based on SuperDoc's [Embedded Agent Word Add-in](https://github.com/superdoc/docx-embedded-agents/tree/5bb32d96b500e5a01b9c570adac95a00b7f56025/agent-word-addin).
-The manifest and compressed-file export started from that example. The chat
+Based on SuperDoc's internal Embedded Agent Word Add-in example.
+The manifest and compressed-file export started from that example; the
+[current Word adapter source](src/taskpane/office) is included here. The chat
 bridge uses tracked Word ranges and OOXML fragment patches. Whole-document
 replacement is exposed separately for explicit callers and is never a fallback. Chat
 and the SDK backend replace the example's embedded-registrar discovery and
 automatic document polling.
-The correctly sized icons are reused from the
-[Agent Revision Markup add-in](https://github.com/superdoc/agent-revision-markup/tree/0f7488334180a8c46dbc3eaf97d713acf2d46893/apps/word-addin)
-and its demo favicon.
+The correctly sized icons are reused from SuperDoc's internal Agent Revision
+Markup add-in and its demo favicon. The [icons are included here](assets).
+These internal origins are attribution, not public setup dependencies.
 
 ## Installation and reuse
 
