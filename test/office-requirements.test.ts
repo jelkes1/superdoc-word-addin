@@ -25,4 +25,3 @@ test("each Office recipe refuses an unavailable API set before touching the docu
     else Reflect.deleteProperty(globalThis, "Office");
   }
 });
-
