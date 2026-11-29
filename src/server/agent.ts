@@ -8,6 +8,7 @@ import { captureChangeSource, createFragmentUpdate, createFullDocumentUpdate } f
 import { MAX_DOCX_BYTES, type RunRequest, type RunResponse } from "../contract.js";
 import { runAgentTools, type Complete } from "./agent-loop.js";
 import type { SuperDocDocument } from "@superdoc/sdk";
+import { SDK_STARTUP_TIMEOUT_MS } from "../sdk-runtime.js";
 export type { Complete } from "./agent-loop.js";
 
 export function createCompletion(apiKey: string): Complete {
@@ -32,7 +33,7 @@ export async function runDocumentOperation(request: RunRequest, signal: AbortSig
     throw new Error("Send a DOCX no larger than 32 MB.");
   }
   const directory = await mkdtemp(path.join(tmpdir(), "superdoc-word-agent-"));
-  const client = createSuperDocClient({ runtime: "v2", stateDir: path.join(directory, "state"), requestTimeoutMs: 30_000, user: { name: "Application review", email: "review@example.test" } });
+  const client = createSuperDocClient({ runtime: "v2", stateDir: path.join(directory, "state"), startupTimeoutMs: SDK_STARTUP_TIMEOUT_MS, requestTimeoutMs: 30_000, user: { name: "Application review", email: "review@example.test" } });
   try {
     const input = path.join(directory, "input.docx");
     const output = path.join(directory, "output.docx");

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createSuperDocClient } from "@superdoc/sdk";
+import { SDK_STARTUP_TIMEOUT_MS } from "../sdk-runtime.js";
 import { strFromU8, strToU8, zipSync } from "fflate";
 import { unpack } from "../ooxml.js";
 import { sampleDocx, ORIGINAL_TERM, PROPOSED_TERM } from "../server/sample.js";
@@ -20,7 +21,7 @@ export async function runTaskWalkthrough(outputDirectory:string) {
   parts["word/document.xml"]=strToU8(strFromU8(parts["word/document.xml"]!).replace("<w:sectPr>",'<w:p><w:sdt><w:sdtPr><w:id w:val="12345"/><w:tag w:val="account-name"/><w:text/></w:sdtPr><w:sdtContent><w:r><w:t>Example Account</w:t></w:r></w:sdtContent></w:sdt></w:p><w:sectPr>'));
   const source=zipSync(parts),input=path.join(out,"synthetic-input.docx");
   await writeFile(input,source,{flag:"wx"});
-  const client=createSuperDocClient({runtime:"v2",stateDir:path.join(out,"sdk-state"),user:{name:"Synthetic reviewer",email:"review@example.test"}});
+  const client=createSuperDocClient({runtime:"v2",stateDir:path.join(out,"sdk-state"),startupTimeoutMs:SDK_STARTUP_TIMEOUT_MS,user:{name:"Synthetic reviewer",email:"review@example.test"}});
   const completed:string[]=[];
   const document=await client.open({doc:input}).catch(async error=>{await client.dispose();throw error;});
   try {

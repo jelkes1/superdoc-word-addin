@@ -40,6 +40,13 @@ event contains no raw exception, document, prompt, file path or credential.
 An engine-initialization hint is separate from an edit result. A reference does
 not authorize retrying a write whose outcome is unknown.
 
+The backend and runnable walkthrough allow up to 30 seconds for a cold SDK
+engine to initialize. This startup budget is separate from the backend's
+unchanged 30-second document-operation timeout. The cold-start regression holds
+the real host's output for six seconds, then checks actual SDK edits and saved
+outputs. It does not qualify a slower edit, retry an uncertain write or replace
+native Word testing. Preserve these separate budgets when extracting the code.
+
 ## Verification matrix
 
 Run the [eight task recipes](OFFICEJS-TASK-MAP.md) and the application's

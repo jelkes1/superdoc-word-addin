@@ -25,6 +25,10 @@ turn a failed tool receipt or incomplete batch into a published proposal.
 Keep shared-workflow error references correlated with bounded backend action/code
 events. Never log raw exceptions, document text, prompts, paths or credentials.
 An error reference is for diagnosis, not permission to replay an uncertain write.
+Keep the bounded SDK startup allowance in `src/sdk-runtime.ts` separate from
+document-operation timeouts. Preserve the backend's 30-second request timeout.
+The cold-start regression delays real host output, then verifies real SDK edits
+and saved results; it must not fabricate protocol responses or relax edit checks.
 Resolve native revision sidecars through native revision ownership; comments,
 bookmarks, unsupported stories and unresolved IDs must still refuse.
 
@@ -135,7 +139,7 @@ package that can be installed independently from this example.
 | Word fragment adapter | `src/taskpane/operations.ts`, `src/taskpane/operations/`, and `src/taskpane/office/` |
 | Backend journal adapter | `src/server/operations.ts`, `src/server/operations/`, `src/server/changes/`, and `src/server/fragments/` |
 | Request lifecycle and conflict UI behavior | `src/taskpane/roundtrip.ts`; adapt its transport and status callbacks to the host app |
-| Existing OpenAI + SDK agent, if wanted | `src/server/agent.ts` and `src/server/agent-loop.ts`; otherwise keep the host app's agent |
+| Existing OpenAI + SDK agent, if wanted | `src/server/agent.ts`, `src/server/agent-loop.ts`, and `src/sdk-runtime.ts`; otherwise keep the host app's agent |
 | Standalone Word add-in shell, if needed | `manifest.xml`, `assets/`, `src/taskpane/taskpane.html`, and the host's task-pane UI/build wiring |
 
 Copy the shared foundation with either adapter. Copying an operations barrel
