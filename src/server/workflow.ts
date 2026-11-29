@@ -4,7 +4,7 @@ import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
 import { strFromU8 } from "fflate";
 import { ADDIN_ORIGIN, RUN_TIMEOUT_MS, type RunRequest, type RunResponse } from "../contract.js";
-import { blocks, canonical, mainDocument, parseXml, unpack } from "../ooxml.js";
+import { blocks, canonical, mainDocument, parseXml, unpack, W } from "../ooxml.js";
 import { SAMPLE_POLICY, sampleDocx, runScriptedReview } from "./sample.js";
 
 const MAX_BYTES = 3 * 1024 * 1024;
@@ -26,13 +26,31 @@ function bytes(value: string): Buffer {
 // A DOCX ZIP's serialization changes when Word saves it. Compare normalized body
 // XML for the snapshot handoff, never a package-byte hash against a Word range.
 export function bodyDigest(value: string): string {
-  const body = blocks(mainDocument(unpack(bytes(value)))).map(canonical);
+  const document = mainDocument(unpack(bytes(value)));
+  // Word renumbers revision IDs, rounds dates and removes the SDK's optional
+  // revision extension attributes on Save As. These are not portable IDs.
+  // Keep text, deletion/insertion placement, author, formatting and structure.
+  // This handoff normalization never changes Word range preconditions.
+  for (const name of ["ins", "del"]) for (const revision of Array.from(document.getElementsByTagNameNS(W, name))) {
+    for (const attr of Array.from(revision.attributes)) {
+      if ((attr.namespaceURI === W && ["id", "date"].includes(attr.localName ?? "")) || attr.namespaceURI === "urn:superdoc:tracked-change:1" || (attr.namespaceURI === "http://schemas.openxmlformats.org/markup-compatibility/2006" && attr.localName === "Ignorable")) revision.removeAttributeNode(attr);
+    }
+  }
+  const body = blocks(document).map(canonical);
   return createHash("sha256").update(JSON.stringify(body)).digest("hex");
 }
+export function documentIdentity(value: string): string {
+  // Word may rename customXml/superdoc-reference.xml to customXml/item1.xml.
+  // Namespace and the nonsecret identity are the contract, not the ZIP path.
+  const matches = Object.entries(unpack(bytes(value))).filter(([name]) => /^customXml\/[^/]+\.xml$/u.test(name)).flatMap(([, part]) => {
+    const root = parseXml(strFromU8(part)).documentElement;
+    return root?.namespaceURI === "urn:superdoc:local-reference:v1" ? [root.getAttribute("documentId")] : [];
+  });
+  if (matches.length !== 1 || !matches[0] || !z.uuid().safeParse(matches[0]).success) throw new Error("This DOCX has no unique shared document identity.");
+  return matches[0];
+}
 function requireDocumentIdentity(value: string, id: string): void {
-  const part = unpack(bytes(value))["customXml/superdoc-reference.xml"];
-  const reference = part ? parseXml(strFromU8(part)).documentElement : null;
-  if (reference?.namespaceURI !== "urn:superdoc:local-reference:v1" || reference.getAttribute("documentId") !== id) throw new Error("This DOCX does not belong to the shared document. Open the downloaded shared checkpoint first.");
+  if (documentIdentity(value) !== id) throw new Error("This DOCX does not belong to the shared document. Open the downloaded shared checkpoint first.");
 }
 
 export class WorkflowStore {

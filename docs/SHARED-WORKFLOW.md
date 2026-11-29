@@ -61,7 +61,12 @@ Word fragment.
 
 Source hashes bind a DOCX response to its request. Word range preconditions use
 Word's own OOXML baseline, not a ZIP-byte comparison against that range. The
-shared completion additionally checks normalized body structure. Unexpected
+shared completion additionally checks normalized body structure. The recorded
+Word Save As control renamed the custom XML part, renumbered revision IDs,
+rounded revision timestamps and removed optional SDK revision extensions.
+Identity lookup follows the part's namespace. Handoff comparison allows those
+metadata rewrites while retaining text, revision placement, author, formatting
+and structure. Word range preconditions are unchanged. Unexpected
 serialization differences hold for inspection; they are not silently accepted.
 
 ## Limits and recovery

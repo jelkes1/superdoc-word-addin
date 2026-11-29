@@ -18,6 +18,11 @@ export function createApp(run: Runner | undefined, sharedModel?: Runner) {
     await next();
   });
   app.get("/api/health", (c) => c.json({ ready: Boolean(run), scriptedReady: true, modelReady: Boolean(sharedModel) }));
+  app.use("/api/workflow/propose", async (c, next) => {
+    if (activeRuns >= 2) return c.json({ error: "The agent is busy. Try again shortly." }, 429);
+    activeRuns += 1;
+    try { await next(); } finally { activeRuns -= 1; }
+  });
   app.route("/api/workflow", workflowRouter(sharedModel));
   app.use("/api/run", bodyLimit({ maxSize: MAX_BASE64_LENGTH + 200_000, onError: (c) => c.json({ error: "Document or conversation is too large." }, 413) }));
   app.post("/api/run", async (c) => {

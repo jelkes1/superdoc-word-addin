@@ -1,8 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { readFile } from "node:fs/promises";
 import { createHash } from "node:crypto";
 import { zipSync, strToU8 } from "fflate";
-import { WorkflowStore } from "../src/server/workflow.js";
+import { WorkflowStore, bodyDigest, documentIdentity } from "../src/server/workflow.js";
 import { assertToolSucceeded, assertBoundResourceArguments } from "../src/server/agent-loop.js";
 import { createApp } from "../src/server/app.js";
 import { unpack } from "../src/ooxml.js";
@@ -16,6 +17,19 @@ test("revision metadata needs native body ownership; comments and unresolved IDs
   assert.deepEqual([...changedIds([event], new Map(), owners)], ["body-a"]);
   assert.throws(() => changedIds([event]), /could not be mapped/);
   assert.throws(() => changedIds([{ kind: "sidecar", affects: "comment", ids: ["1"] }], owners, owners), /not supported/);
+});
+test("actual Word Save As renames custom XML and revision metadata without hiding text, author or formatting changes", async () => {
+  const fixture = JSON.parse(await readFile(new URL("./fixtures/word-normalization.json", import.meta.url), "utf8")) as { before: { parts: Record<string,string> }; after: { parts: Record<string,string> } };
+  const encode = (parts: Record<string,string>) => Buffer.from(zipSync(Object.fromEntries(Object.entries(parts).map(([name,value]) => [name,strToU8(value)])))).toString("base64");
+  const before = encode(fixture.before.parts), after = encode(fixture.after.parts);
+  assert.equal(documentIdentity(after), documentIdentity(before));
+  assert.equal(bodyDigest(after), bodyDigest(before));
+  for (const [from,to] of [[">30<",">90<"],["Application review","Other author"],["<w:b/>","<w:i/>"]] as const) {
+    const original = fixture.after.parts["word/document.xml"]!;
+    assert.ok(original.includes(from));
+    const changed = encode({...fixture.after.parts,"word/document.xml":original.replace(from,to)});
+    assert.notEqual(bodyDigest(changed),bodyDigest(before));
+  }
 });
 async function prepare(store: WorkflowStore) { const session = store.create(); await store.propose({ sessionId: session.id, revision: 1, documentBase64: session.documentBase64, mode: "scripted", prompt: "Review" }, async (request) => result(request), new AbortController().signal); return session; }
 
@@ -78,4 +92,17 @@ test("shared endpoints retain same-origin and host boundaries with no model key"
   assert.equal(response.status, 200);
   const value = await response.json() as { liveSync: boolean; revision: number; policy: { maxPaymentDays: number } };
   assert.equal(value.liveSync, false); assert.equal(value.revision, 1); assert.equal(value.policy.maxPaymentDays, 30);
+});
+test("shared proposals retain the application's two-run concurrency budget", async () => {
+  const releases: Array<() => void> = [];
+  const app = createApp(undefined, async request => { await new Promise<void>(resolve => releases.push(resolve)); return result(request); });
+  const post = (action: string, body: unknown) => app.fetch(new Request(`${ADDIN_ORIGIN}/api/workflow/${action}`, { method:"POST", headers:{host:"localhost:3000",origin:ADDIN_ORIGIN,"Content-Type":"application/json"},body:JSON.stringify(body) }));
+  const sessions = [];
+  for (let i=0;i<3;i++) sessions.push(await (await post("create",{})).json() as {sessionId:string;revision:number;documentBase64:string});
+  const requests = sessions.slice(0,2).map(session => post("propose",{sessionId:session.sessionId,revision:1,documentBase64:session.documentBase64,mode:"model",prompt:"Review"}));
+  while(releases.length<2) await new Promise(resolve=>setTimeout(resolve,1));
+  const third=sessions[2]!;
+  assert.equal((await post("propose",{sessionId:third.sessionId,revision:1,documentBase64:third.documentBase64,mode:"model",prompt:"Review"})).status,429);
+  for(const release of releases) release();
+  assert.deepEqual((await Promise.all(requests)).map(response=>response.status),[200,200]);
 });
