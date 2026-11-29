@@ -22,6 +22,11 @@ test("24 focused/combined corpus documents preserve source and unrelated content
       const source = path.resolve(root, item.file);
       const before = createHash("sha256").update(await readFile(source)).digest("hex");
       const doc = await client.open({ doc: source });
+      const originalText = await doc.getText({});
+      const originalComments = await doc.comments.list({ limit: 100 });
+      const originalRevisions = await doc.trackChanges.list({ limit: 100 });
+      assert.equal(originalComments.total, originalComments.items.length, item.id);
+      assert.equal(originalRevisions.total, originalRevisions.items.length, item.id);
       const output = path.join(out, item.file);
       try {
         await replaceTracked(doc, ORIGINAL_TERM, PROPOSED_TERM);
@@ -40,6 +45,14 @@ test("24 focused/combined corpus documents preserve source and unrelated content
       const reopened = await client.open({ doc: output });
       try {
         const text = await reopened.getText({});
+        assert.equal(text, originalText.replace(ORIGINAL_TERM, PROPOSED_TERM), `${item.id}: full visible body text`);
+        const comments = await reopened.comments.list({ limit: 100 });
+        const commentMeaning = (items: typeof comments.items) => items.map(({ text, creatorName, createdTime, anchoredText, replyCount, status }) => ({ text, creatorName, createdTime, anchoredText, replyCount, status }));
+        assert.equal(comments.total, originalComments.total, `${item.id}: comment count`);
+        assert.deepEqual(commentMeaning(comments.items), commentMeaning(originalComments.items), `${item.id}: comment bodies, anchors and metadata`);
+        const revisions = await reopened.trackChanges.list({ limit: 100 });
+        const priorRevisions = (items: typeof revisions.items) => items.filter(x => x.author === "Other reviewer").map(({ author, date, type, insertedText, deletedText }) => ({ author, date, type, insertedText, deletedText }));
+        assert.deepEqual(priorRevisions(revisions.items), priorRevisions(originalRevisions.items), `${item.id}: unrelated revision content and author`);
         assert.ok(text.includes(PROPOSED_TERM), item.id);
         assert.ok(text.includes(`UNCHANGED-${item.id}`), item.id);
         if (item.features.includes("comments")) assert.equal((await reopened.comments.list({ limit: 100 })).total, 1, item.id);
