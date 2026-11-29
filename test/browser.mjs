@@ -13,6 +13,7 @@ execFileSync('openssl', ['req','-x509','-newkey','rsa:2048','-nodes','-keyout',p
 const server = spawn(process.execPath, ['--import','tsx','test/browser-server.ts'], { env: { ...process.env, REFERENCE_TEST_TLS_DIR: tls }, stdio:['ignore','pipe','pipe'] });
 let serverLog = '';server.stdout.on('data', x => serverLog += x);server.stderr.on('data', x => serverLog += x);
 const results = [];
+const mapResults = [];
 try {
   await new Promise((resolve,reject) => {
     const timeout = setTimeout(() => reject(new Error(`Local test server did not start: ${serverLog}`)),10000);
@@ -67,6 +68,51 @@ try {
       await writeFile(path.join(out,`${name}-failure.json`),JSON.stringify(failure,null,2)+'\n');console.error(JSON.stringify(failure));throw error;
     } finally { await browser.close(); }
   }
-  await writeFile(path.join(out,'results.json'),JSON.stringify({results,nativeWord:false,liveSync:false,modelCalls:0},null,2)+'\n');
-  console.log(JSON.stringify({profiles:results.length,passed:true,out}));
+  for(const [engineName,engine] of [['chromium',chromium],['webkit',webkit]]) {
+    const browser=await engine.launch({headless:true});
+    try {
+      for(const width of [390,820,1440]) for(const javaScriptEnabled of [false,true]) {
+        const context=await browser.newContext({ignoreHTTPSErrors:true,viewport:{width,height:1000},deviceScaleFactor:3,hasTouch:width<768,isMobile:width<768,javaScriptEnabled});
+        const page=await context.newPage(),requests=[],errors=[];
+        page.on('request',r=>requests.push(r.url()));page.on('pageerror',e=>errors.push(String(e)));
+        try {
+          await page.goto('https://localhost:3000/task-map.html',{waitUntil:'networkidle'});
+          assert.equal(await page.locator('article[data-task]').count(),8);
+          assert.equal(await page.locator('h1').count(),1);
+          const json=await (await context.request.get('https://localhost:3000/task-map.json')).json();assert.equal(json.tasks.length,8);assert.equal(json.compatibilityLayer,false);
+          const markdown=await (await context.request.get('https://localhost:3000/OFFICEJS-TASK-MAP.md')).text();
+          for(const name of ['sdk.ts','office.ts']) assert.equal(await (await context.request.get(`https://localhost:3000/recipes/${name}`)).text(),await readFile(`src/recipes/${name}`,'utf8'));
+          for(const task of json.tasks) {assert.ok(markdown.includes(task.officeSource));assert.ok(markdown.includes(task.sdkSource));assert.equal(await page.locator(`#${task.id} h2`).innerText(),task.goal);}
+          if(javaScriptEnabled) {
+            await page.getByLabel('Show',{exact:true}).selectOption('agent');assert.equal(await page.locator('article[data-task]:visible').count(),4);assert.equal(await page.locator('#decide-revision').isVisible(),false);
+            await page.getByRole('button',{name:'Clear filters'}).click();
+            await page.getByLabel('Find an Office.js member or task').fill('ContentControlCollection.getByTag');
+            assert.equal(await page.locator('article[data-task]:visible').count(),1);assert.equal(await page.locator('article[data-task]:visible').getAttribute('id'),'named-control');
+            await page.getByLabel('Find an Office.js member or task').fill('not-a-mapped-member');assert.equal(await page.locator('article[data-task]:visible').count(),0);assert.equal(await page.locator('#no-results').isVisible(),true);
+            await page.getByRole('button',{name:'Clear filters'}).click();assert.equal(await page.locator('article[data-task]:visible').count(),8);
+            await page.getByLabel('Find an Office.js member or task').fill('Body.search');
+            const card=page.locator('#find-passage');await card.locator('summary').first().click();
+            const pre=card.locator('pre').first();await pre.focus();await page.keyboard.press('End');
+            const scroll=await pre.evaluate(e=>({left:e.scrollLeft,width:e.clientWidth,full:e.scrollWidth}));if(scroll.full>scroll.width)assert.ok(scroll.left>0);
+            // An isolated browser denial exercises manual copy without reading
+            // or writing the operator's system clipboard.
+            await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('Synthetic clipboard denial');}}}));
+            await card.getByRole('button',{name:'Copy Office.js code',exact:true}).click();
+            await page.getByText('Clipboard access is unavailable. Code selected for manual copy.').waitFor();
+            assert.equal(await page.evaluate(()=>getSelection().toString()),json.tasks[0].officeSource);
+            await page.getByRole('button',{name:'Clear filters'}).click();
+          } else {
+            assert.equal(await page.locator('#filters').isVisible(),false);
+            assert.equal(await page.locator('article[data-task]:visible').count(),8);
+          }
+          const geometry=await page.evaluate(()=>({viewport:innerWidth,width:document.documentElement.scrollWidth}));assert.ok(geometry.width<=geometry.viewport+1,JSON.stringify(geometry));
+          assert.deepEqual(errors,[]);assert.ok(requests.every(u=>['/task-map.html','/task-map.js','/task-map.css'].includes(new URL(u).pathname)),JSON.stringify(requests));
+          await page.screenshot({path:path.join(out,`${engineName}-map-${width}-${javaScriptEnabled?'js':'nojs'}.png`)});
+          mapResults.push({engine:engineName,width,javaScriptEnabled,scale:3,tasks:8,samePairedCodeInHtmlMarkdownJson:true,editorStarted:false,modelCalls:0,requests,errors,geometry});
+        } finally {await context.close();}
+      }
+    } finally {await browser.close();}
+  }
+  await writeFile(path.join(out,'results.json'),JSON.stringify({results,mapResults,nativeWord:false,liveSync:false,modelCalls:0},null,2)+'\n');
+  console.log(JSON.stringify({profiles:results.length,mapCases:mapResults.length,passed:true,out}));
 } finally { server.kill('SIGTERM');await writeFile(path.join(out,'server.log'),serverLog);await rm(tls,{recursive:true,force:true}); }

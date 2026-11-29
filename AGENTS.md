@@ -35,6 +35,15 @@ with autocorrect and sentence capitalization on touch devices. Assert the SDK's
 actual editable input attributes in desktop and touch browser checks. These
 checks do not establish native dictionary or physical keyboard behavior.
 
+The map's HTML, Markdown and JSON must come from the same validated task
+manifest and real paired functions. Keep the no-JavaScript map readable, never
+load the editor/model from it, and preserve keyboard filtering/copy fallback.
+Maintain per-task semantic differences, prerequisites, observable outcomes and
+recovery notes. A member index is scoped to these eight tasks, not the full
+Office.js API or a compatibility percentage. Run `pnpm demo:tasks --out` with a
+new directory and retain its actual synthetic outputs/receipt when changing the
+recipes. Preserve the input and refuse output-directory overwrites.
+
 ## Install and run the add-in
 
 Use Node 22+, the pnpm version pinned in `package.json`, and desktop Word supporting WordApi 1.5 and CompressedFile

@@ -3,7 +3,7 @@ import { assertToolSucceeded } from "../server/agent-loop.js";
 
 /** Resolve from the current revision. Never cache this target across edits. */
 export async function findPassage(document: SuperDocDocument, text: string) {
-  const result = await document.query.match({ select: { type: "text", pattern: text }, require: "all" });
+  const result = await document.query.match({ select: { type: "text", pattern: text, mode: "contains", caseSensitive: true, wholeWord: false }, require: "all" });
   const item = result.items[0];
   if (result.items.length !== 1 || !item || item.matchKind !== "text") throw new Error("Expected one passage. Resolve missing or ambiguous text before editing.");
   return item.target;

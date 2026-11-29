@@ -21,6 +21,7 @@ test("eight task recipes execute against the real SDK, with negative controls an
     const target = await tasks.findPassage(document, ORIGINAL_TERM); assert.equal(target.kind, "selection");
     const textBeforeMissing = await document.getText({});
     await assert.rejects(tasks.findPassage(document, "missing passage"), /Expected one|zero ranges/);
+    await assert.rejects(tasks.findPassage(document, ORIGINAL_TERM.toLowerCase()), /Expected one|zero ranges/);
     assert.equal(await document.getText({}), textBeforeMissing);
     await tasks.replaceTracked(document, ORIGINAL_TERM, PROPOSED_TERM);
     const pending = await document.trackChanges.list({ limit: 100 }); assert.ok(pending.total > 0);
@@ -31,11 +32,15 @@ test("eight task recipes execute against the real SDK, with negative controls an
     assert.equal(context.comments.length, 1); assert.ok(context.revisions.length > 0);
     const table = await document.create.table({ rows: 2, columns: 2 }); assert.ok(table.table);
     await tasks.changeTableCell(document, table.table.nodeId, 1, 1, "Quarterly review");
+    const beforeInvalidCell=await document.getText({});
+    await assert.rejects(tasks.changeTableCell(document, table.table.nodeId, 99, 99, "Must not apply"));
+    assert.equal(await document.getText({}),beforeInvalidCell);
     await tasks.fillNamedControl(document, "account-name", "Synthetic Partner");
     await assert.rejects(tasks.fillNamedControl(document, "missing-tag", "Should not apply"), /Expected one/);
     const revision = pending.items[0]!;
     await tasks.decideRevision(document, revision.id, "accept");
     const after = await document.trackChanges.list({ limit: 100 }); assert.equal(after.items.some((item) => item.id === revision.id), false);
+    assert.ok(after.total>0,"Deciding one revision must preserve other pending revisions");
     await assert.rejects(tasks.decideRevision(document, "missing-revision", "accept"));
     const output = path.join(directory, "handoff.docx"); await tasks.saveForHandoff(document, output);
     const savedParts = unpack(await readFile(output)); const savedXml = strFromU8(savedParts["word/document.xml"]!);

@@ -34,12 +34,21 @@ Word applies hold for inspection instead of replaying a possible partial write.
 
 - [Shared workflow, setup and recovery](docs/SHARED-WORKFLOW.md)
 - [Eight Office.js and SDK task recipes](docs/OFFICEJS-TASK-MAP.md)
+- [Searchable local task map](https://localhost:3000/task-map.html): look up an Office.js member, compare semantics and copy paired code. All eight tasks also render without JavaScript; opening the map does not start the editor.
 - [Machine-readable task map](recipes/tasks.json)
 - [Maintained Node.js SDK guide](https://docs.superdoc.dev/agents/automation/node-sdk/)
 
 Pinned dependencies: `@superdoc/sdk` 2.33.0 and browser editor `superdoc` 2.36.0.
 SDK checks and browser tests are separate from native Word verification. See
 the proof boundaries in the workflow guide before reusing this reference.
+
+Run `pnpm demo:tasks --out .tmp/task-map-output` after installation for a
+deterministic, no-key SDK walkthrough. A new output directory receives synthetic
+input, tracked and final DOCX files, plus `verification.json` with file hashes
+and eight task outcomes. The original input is preserved and an existing output
+directory refuses. This runs no Word host, browser or model and installs no
+certificate. The map's per-task notes explain host requirements, direct versus
+tracked operations, expected results, limitations and failure recovery.
 
 Based on SuperDoc's [Embedded Agent Word Add-in](https://github.com/superdoc/docx-embedded-agents/tree/5bb32d96b500e5a01b9c570adac95a00b7f56025/agent-word-addin).
 The manifest and compressed-file export started from that example. The chat

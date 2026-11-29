@@ -12,6 +12,7 @@
     "test:native": "tsx --test test/*.native.ts",
     "test:browser": "node test/browser.mjs",
     "task-map": "tsx scripts/build-task-map.ts",
+    "demo:tasks": "tsx scripts/run-task-recipes.ts",
     "certs": "office-addin-dev-certs install",
     "dev": "pnpm build && tsx --env-file-if-exists=.env src/server/index.ts",
     "start": "tsx --env-file-if-exists=.env src/server/index.ts",
