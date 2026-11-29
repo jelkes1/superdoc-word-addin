@@ -60,6 +60,7 @@ Task ID: `find-passage`. Office host: WordApi 1.1. [Microsoft API reference](htt
 
 ```ts
 export async function findPassage(context: Word.RequestContext, text: string) {
+  requireWordApi("1.1");
   const matches = context.document.body.search(text, { matchCase: true, matchWholeWord: false });
   matches.load("items/text"); await context.sync();
   if (matches.items.length !== 1) throw new Error("Expected one passage. Resolve missing or ambiguous text before editing.");
@@ -101,6 +102,7 @@ Task ID: `tracked-replacement`. Office host: WordApi 1.4. [Microsoft API referen
 
 ```ts
 export async function replaceTracked(context: Word.RequestContext, text: string, replacement: string) {
+  requireWordApi("1.4");
   const range = await findPassage(context, text);
   context.document.load("changeTrackingMode"); await context.sync();
   const previous = context.document.changeTrackingMode;
@@ -144,6 +146,7 @@ Task ID: `numbered-clause`. Office host: WordApi 1.3. [Microsoft API reference](
 
 ```ts
 export async function insertNumberedClause(context: Word.RequestContext, clause: string) {
+  requireWordApi("1.3");
   const paragraph = context.document.body.insertParagraph(clause, Word.InsertLocation.end);
   const list = paragraph.startNewList(); list.setLevelNumbering(0, Word.ListNumbering.arabic); await context.sync();
 }
@@ -181,6 +184,7 @@ Task ID: `review-context`. Office host: WordApi 1.6. [Microsoft API reference](h
 
 ```ts
 export async function readReviewContext(context: Word.RequestContext) {
+  requireWordApi("1.6");
   const comments = context.document.body.getComments();
   const revisions = context.document.body.getTrackedChanges();
   comments.load("items/id,items/content,items/authorName"); revisions.load("items/author,items/text,items/type"); await context.sync();
@@ -234,6 +238,7 @@ Task ID: `table-cell`. Office host: WordApi 1.3. [Microsoft API reference](https
 
 ```ts
 export async function changeTableCell(context: Word.RequestContext, row: number, column: number, text: string) {
+  requireWordApi("1.3");
   const table = context.document.body.tables.getFirst();
   table.getCell(row, column).body.insertText(text, Word.InsertLocation.replace); await context.sync();
 }
@@ -271,6 +276,7 @@ Task ID: `named-control`. Office host: WordApi 1.1. [Microsoft API reference](ht
 
 ```ts
 export async function fillNamedControl(context: Word.RequestContext, tag: string, value: string) {
+  requireWordApi("1.1");
   const controls = context.document.contentControls.getByTag(tag); controls.load("items/id"); await context.sync();
   if (controls.items.length !== 1) throw new Error("Expected one content control with that tag.");
   controls.items[0]!.insertText(value, Word.InsertLocation.replace); await context.sync();
@@ -312,6 +318,7 @@ Task ID: `decide-revision`. Office host: WordApi 1.6. [Microsoft API reference](
 
 ```ts
 export async function decideRevision(context: Word.RequestContext, change: Word.TrackedChange, decision: "accept" | "reject") {
+  requireWordApi("1.6");
   if (decision === "accept") change.accept(); else change.reject(); await context.sync();
 }
 ```
@@ -348,6 +355,7 @@ Task ID: `save-handoff`. Office host: WordApi 1.1 plus CompressedFile 1.1 for de
 
 ```ts
 export async function saveForHandoff(context: Word.RequestContext) {
+  requireWordApi("1.1");
   context.document.save(); await context.sync();
   // Export the DOCX with Office.context.document.getFileAsync(Compressed), close
   // its file handle, then save a guarded shared checkpoint. See office/files.ts.

@@ -26,6 +26,10 @@ Resolve native revision sidecars through native revision ownership; comments,
 bookmarks, unsupported stories and unresolved IDs must still refuse.
 
 Maintain the eight tasks in `recipes/tasks.json` and both recipe source files.
+Keep the add-in-first migration and production-adoption guides connected.
+Every Office recipe must check its own declared API set before document access.
+Preserve the 40-input synthetic corpus and distinguish schema validity, SDK
+execution, native Word and adapter qualification in all reports.
 Regenerate `docs/OFFICEJS-TASK-MAP.md` with `pnpm task-map`. Preserve separate SDK,
 browser, native Word and adapter-support evidence. Do not call a snapshot
 handoff live coauthoring. New or changed browser code must pass production-built
@@ -47,7 +51,9 @@ recipes. Preserve the input and refuse output-directory overwrites.
 ## Install and run the add-in
 
 Use Node 22+, the pnpm version pinned in `package.json`, and desktop Word supporting WordApi 1.5 and CompressedFile
-1.1. This export adapter does not work in Word on the web. From the repository root:
+1.1 for the shared adapter. The review-context and revision-decision recipes
+require WordApi 1.6; every recipe checks its declared requirement before queuing
+its work. This export adapter does not work in Word on the web. From the repository root:
 
 ```sh
 pnpm install --frozen-lockfile

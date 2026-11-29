@@ -12,6 +12,15 @@ human action. Optional OpenAI mode uses your server-side key and the `full`
 tool preset with tracked-edit enforcement. Your application owns the model
 calls, policy, authorization, persistence and review decisions.
 
+## Migrate an existing Word add-in first
+
+Keep your task pane, ribbon, identity, model and approval UX. Move supported
+DOCX inspection and editing into your application backend using SuperDoc, while
+retaining Office.js for the open Word host. An embedded editor is optional.
+Start with [the add-in migration guide](docs/MIGRATE-AN-ADDIN.md), then use the
+[production adoption and qualification checklist](docs/PRODUCTION-ADOPTION.md).
+This is an agent-assisted port, not unchanged Office.js source compatibility.
+
 ## Start with the working reference
 
 ```sh
@@ -157,7 +166,9 @@ the expected block count.
 
 ## Scope and limits
 
-- Desktop Word with WordApi 1.5 and CompressedFile 1.1. Word on the web cannot
+- Desktop Word with WordApi 1.5 and CompressedFile 1.1 for the shared adapter.
+  Review-context and revision-decision recipes require WordApi 1.6 and check it
+  before calling; other recipes keep their per-task requirements. Word on the web cannot
   provide this DOCX snapshot through the same compressed-file API.
 - Default write mode is always fragment patches. There is no automatic whole
   document or whole-body replacement path. A user request that changes every
