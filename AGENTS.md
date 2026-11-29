@@ -30,6 +30,10 @@ Keep the add-in-first migration and production-adoption guides connected.
 Every Office recipe must check its own declared API set before document access.
 Preserve the 40-input synthetic corpus and distinguish schema validity, SDK
 execution, native Word and adapter qualification in all reports.
+Keep the 24-file saved Word proof, its sanitized receipts and hash custody test
+with the corpus. Preserve the SDK regression against those Word-normalized
+outputs. A green SDK rerun reads retained outputs; it does not mean Microsoft
+Word ran again or that the live task pane and all bridge operations are qualified.
 Regenerate `docs/OFFICEJS-TASK-MAP.md` with `pnpm task-map`. Preserve separate SDK,
 browser, native Word and adapter-support evidence. Do not call a snapshot
 handoff live coauthoring. New or changed browser code must pass production-built

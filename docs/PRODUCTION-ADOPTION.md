@@ -41,6 +41,15 @@ receipt, saved DOCX parts, reopen result, intended change and unrelated content.
 For visual claims, inspect real Word rendering. Use supported hosts and builds,
 not type checking or browser emulation as a substitute.
 
+The [saved Word corpus proof](../test/fixtures/migration-corpus/word-roundtrip-proof.json)
+records 24 synthetic SDK outputs opened and saved by Microsoft Word
+16.0.17928.20392 on November 29, 2026, then reopened in the SDK. Visible body text,
+comment bodies/anchors/metadata, other reviewers' revisions and both sides of
+the proposed tracked replacement survived. Its linked ZIP includes the saved
+files and native receipts without local paths. This automated Save As suppresses
+alerts. It does not qualify interactive repair dialogs, every DOCX feature,
+the live task pane, all bridge operations or customer production scale.
+
 Exercise missing/ambiguous targets, duplicate tags, expired sessions, source
 changes during review, concurrent writers, duplicate and delayed responses,
 disconnect/reconnect, process restart, failed persistence and uncertain native
