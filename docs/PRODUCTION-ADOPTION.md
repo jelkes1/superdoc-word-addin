@@ -33,6 +33,13 @@ native Mac, browser-Word or mobile-Word support from browser emulation.
 - Define permitted API origins, TLS, dependency updates, secret management,
   artifact licensing and incident ownership for the actual deployment.
 
+Unexpected shared-workflow failures return a server-generated `requestId` and
+bounded `errorCode`, correlated with the backend's `shared_workflow_failed`
+event. Use that reference and the tested versions for diagnosis. The default
+event contains no raw exception, document, prompt, file path or credential.
+An engine-initialization hint is separate from an edit result. A reference does
+not authorize retrying a write whose outcome is unknown.
+
 ## Verification matrix
 
 Run the [eight task recipes](OFFICEJS-TASK-MAP.md) and the application's

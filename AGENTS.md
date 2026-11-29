@@ -22,6 +22,9 @@ install with the package-manager version pinned in `package.json`.
 Preserve document identity, revision guards, apply reservations and idempotent
 completion. An unknown Word write must hold, not retry automatically. Do not
 turn a failed tool receipt or incomplete batch into a published proposal.
+Keep shared-workflow error references correlated with bounded backend action/code
+events. Never log raw exceptions, document text, prompts, paths or credentials.
+An error reference is for diagnosis, not permission to replay an uncertain write.
 Resolve native revision sidecars through native revision ownership; comments,
 bookmarks, unsupported stories and unresolved IDs must still refuse.
 

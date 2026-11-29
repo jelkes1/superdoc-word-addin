@@ -149,12 +149,26 @@ function view(session: Session) {
   return { sessionId: session.id, revision: session.revision, documentBase64: session.documentBase64, policy: SAMPLE_POLICY, proposal: session.proposal ? { id: session.proposal.id, state: session.proposal.state, response: session.proposal.response } : null, persistence: "Local memory only. Download your DOCX before restarting.", liveSync: false };
 }
 
-export function workflowRouter(model?: Runner, store = new WorkflowStore()) {
+export type WorkflowFailureEvent = { event: "shared_workflow_failed"; requestId: string; action: string; code: string };
+
+export function workflowRouter(model?: Runner, store = new WorkflowStore(), reportFailure: (event: WorkflowFailureEvent) => void = event => console.error(JSON.stringify(event))) {
   const app = new Hono();
   app.onError((error, c) => {
     if (error instanceof z.ZodError) return c.json({ error: "Invalid workflow request." }, 400);
     if (error instanceof WorkflowError) return c.json({ error: error.message }, 409);
-    return c.json({ error: c.req.path.endsWith("/propose") ? "The proposal did not complete. The shared document was not changed." : "The DOCX or operation could not be read. Save your local file before recovery." }, 502);
+    const requestId = randomUUID();
+    const failure = error as Error & { code?: unknown; details?: { method?: unknown } };
+    const allowedCodes = new Set(["HOST_TIMEOUT", "HOST_DISCONNECTED", "HOST_HANDSHAKE_FAILED", "HOST_PROTOCOL_ERROR", "CLI_BINARY_MISSING", "UNSUPPORTED_PLATFORM"]);
+    const code = typeof failure.code === "string" && allowedCodes.has(failure.code) ? failure.code : "INTERNAL";
+    const action = c.req.path.split("/").at(-1) ?? "unknown";
+    const safeAction = ["create", "read", "checkpoint", "propose", "reserve", "finish", "stop"].includes(action) ? action : "unknown";
+    // Errors can contain document text, prompts, paths or credentials. Report
+    // only the generated correlation ID and bounded action/code categories.
+    try { reportFailure({ event: "shared_workflow_failed", requestId, action: safeAction, code }); } catch { /* Logging must not change recovery behavior. */ }
+    const proposal = safeAction === "propose";
+    const message = proposal ? "The proposal did not complete. The shared document was not changed." : "The DOCX or operation could not be read. Save your local file before recovery.";
+    const startup = proposal && code === "HOST_TIMEOUT" && failure.details?.method === "host.capabilities" ? " The backend document engine did not finish initializing." : "";
+    return c.json({ error: message + startup + " Reference: " + requestId, requestId, errorCode: code }, 502);
   });
   app.use("*", bodyLimit({ maxSize: 4 * Math.ceil(MAX_BYTES / 3) + 100_000, onError: (c) => c.json({ error: "This reference accepts DOCX files up to 3 MB." }, 413) }));
   app.use("*", async (c, next) => {
