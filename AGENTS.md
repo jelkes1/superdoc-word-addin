@@ -46,6 +46,7 @@ checks do not establish native dictionary or physical keyboard behavior.
 The map's HTML, Markdown and JSON must come from the same validated task
 manifest and real paired functions. Keep the no-JavaScript map readable, never
 load the editor/model from it, and preserve keyboard filtering/copy fallback.
+Preserve the task map and paired sources' LF checkout attributes; keep the generated-source equality assertion intact on Windows.
 Maintain per-task semantic differences, prerequisites, observable outcomes and
 recovery notes. A member index is scoped to these eight tasks, not the full
 Office.js API or a compatibility percentage. Run `pnpm demo:tasks --out` with a
