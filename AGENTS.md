@@ -233,6 +233,8 @@ From this package run `pnpm typecheck`, `pnpm build`, `pnpm test`,
 `pnpm test:native`, and `pnpm validate` as appropriate. Carry the adapter tests
 into the host's test runner; `test/agent.native.ts` demonstrates a real SDK run
 with deterministic model replies. No test provider key is required.
+Keep the Windows SDK CI lane alongside the Linux and browser checks. It runs the
+real SDK/backend tests; it does not establish Word task-pane or Office.js execution.
 In desktop Word, test text edits, table insertion/formatting, deletion, and
 save/reopen. On separate requests, edit an unrelated paragraph and a targeted
 paragraph while the agent runs: preserve the former and reject the latter.
