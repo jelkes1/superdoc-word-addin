@@ -4,7 +4,7 @@ Choose by task and host. This is a task map, not an Office.js compatibility laye
 
 Pinned dependencies: @superdoc/sdk 2.33.0; browser editor superdoc 2.36.0.
 
-SDK execution, browser workspace checks and native Word execution are separate. The paired Office.js functions are type-checked, not declared native-host verified. Adapter support is narrower than either API. Check current CI results with the source revision you use.
+SDK execution, browser workspace checks and native Word execution are separate. The November 29 Windows Word evaluation records eight Office.js recipe passes and one scripted shared workflow; read the dated proof for its source and host limits. Adapter support is narrower than either API. Check current CI results with the source revision you use.
 
 ## Find your task
 
@@ -25,7 +25,7 @@ From the repository root, run `pnpm install --frozen-lockfile`, then `pnpm demo:
 
 Run `pnpm typecheck`, `pnpm test`, `pnpm test:native`, `pnpm build` and `pnpm test:browser` for the full reference checks. The native-named suite executes the SDK, not Microsoft Word.
 
-Read the [shared workflow and limits](SHARED-WORKFLOW.md), [SDK source](../src/recipes/sdk.ts), [Office.js source](../src/recipes/office.ts) and [executable walkthrough](../src/recipes/walkthrough.ts). Function snippets below use helpers from their complete source files.
+Read the [dated native Word evaluation](NATIVE-WORD-QUALIFICATION.md), [shared workflow and limits](SHARED-WORKFLOW.md), [SDK source](../src/recipes/sdk.ts), [Office.js source](../src/recipes/office.ts) and [executable walkthrough](../src/recipes/walkthrough.ts). Function snippets below use helpers from their complete source files.
 
 ## Port the lifecycle deliberately
 

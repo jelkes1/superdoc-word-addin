@@ -46,6 +46,7 @@ Word applies hold for inspection instead of replaying a possible partial write.
 - [Searchable local task map](https://localhost:3000/task-map.html): look up an Office.js member, compare semantics and copy paired code. All eight tasks also render without JavaScript; opening the map does not start the editor.
 - [Machine-readable task map](recipes/tasks.json)
 - [24 saved Word roundtrips and their proof boundaries](docs/PRODUCTION-ADOPTION.md#verification-matrix)
+- [Native Word shared workflow and eight-recipe results](docs/NATIVE-WORD-QUALIFICATION.md)
 - [Maintained Node.js SDK guide](https://docs.superdoc.dev/agents/automation/node-sdk/)
 
 Pinned dependencies: `@superdoc/sdk` 2.33.0 and browser editor `superdoc` 2.36.0.

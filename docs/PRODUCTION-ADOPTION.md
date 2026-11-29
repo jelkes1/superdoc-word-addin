@@ -49,6 +49,11 @@ native Word testing. Preserve these separate budgets when extracting the code.
 
 ## Verification matrix
 
+The [native Word evaluation](NATIVE-WORD-QUALIFICATION.md) records the supported
+shared-workflow test, eight independent Office.js recipes and five Word reopen
+checks. It does not qualify all eight tasks through the fragment bridge or
+replace this customer-application matrix.
+
 Run the [eight task recipes](OFFICEJS-TASK-MAP.md) and the application's
 synthetic representative workflows. For mutations, verify the operation
 receipt, saved DOCX parts, reopen result, intended change and unrelated content.

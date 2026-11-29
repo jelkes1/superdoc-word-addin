@@ -10,7 +10,16 @@ test("mapping outputs preserve the same eight tasks, source snippets and native-
   assert.equal(await readFile("docs/OFFICEJS-TASK-MAP.md","utf8"),md,"Regenerate the task map after a source change");
   assert.equal(json.tasks.length,8);assert.equal(json.compatibilityLayer,false);
   for(const task of json.tasks){assert.ok(md.includes(`id="${task.id}"`));assert.ok(html.includes(`id="${task.id}"`));assert.ok(md.includes(task.officeSource));assert.ok(md.includes(task.sdkSource));assert.ok(html.includes(escapeHtml(task.goal)));assert.ok(task.recovery&&task.difference&&task.preconditions&&task.success);}
-  assert.match(md,/not declared native-host verified/);assert.match(html,/No document, editor, model or analytics starts/);
+  assert.match(md,/eight Office.js recipe passes and one scripted shared workflow/);
+  assert.match(html,/No document, editor, model or analytics starts/);
+  assert.ok(html.includes('href="/native-word-proof.json"'));
+  const native=JSON.parse(await readFile("docs/native-word-proof.json","utf8"));
+  assert.deepEqual(native.nativeOfficeRecipes,data.manifest.tasks.map(task=>task.id));
+  assert.equal(native.independentWordReopen.count,5);
+  assert.equal(native.independentWordReopen.cases.length,5);
+  assert.equal(native.limits.allEightFragmentBridgeOperationsQualified,false);
+  assert.equal(native.limits.customerScaleOrMarketplaceQualification,false);
+  assert.equal(native.limits.nativeMacOrWordWebQualified,false);
 });
 test("map validation refuses missing recovery, untrusted docs URLs and fake compatibility claims",async()=>{
   const {manifest}=await readTaskMap();

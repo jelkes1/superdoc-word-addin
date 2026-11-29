@@ -24,6 +24,7 @@ const taskMap = await readTaskMap();
 await writeFile("dist/ui/task-map.html",htmlTaskMap(taskMap));
 await writeFile("dist/ui/task-map.json",JSON.stringify(jsonTaskMap(taskMap),null,2)+"\n");
 await writeFile("dist/ui/OFFICEJS-TASK-MAP.md",markdownTaskMap(taskMap));
+for(const name of ["NATIVE-WORD-QUALIFICATION.md","native-word-proof.json"]) await cp(`docs/${name}`,`dist/ui/${name}`);
 await cp("src/reference/task-map.css","dist/ui/task-map.css");
 await mkdir("dist/ui/recipes",{recursive:true});
 for(const name of ["sdk.ts","office.ts"]) await cp(`src/recipes/${name}`,`dist/ui/recipes/${name}`);

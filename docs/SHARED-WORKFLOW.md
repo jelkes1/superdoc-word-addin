@@ -97,6 +97,11 @@ Use a separately authorized application action for human review decisions.
 
 ## Verification
 
+The [dated native Word evaluation](NATIVE-WORD-QUALIFICATION.md) passed the
+shared proposal, separate revision decision, checkpoint save and eight native
+Office.js recipes, with five independently reopened outputs. Its source and
+host limits are separate from the SDK/browser checks below.
+
 `pnpm typecheck`, `pnpm test`, `pnpm test:native`, `pnpm build`, then
 `pnpm exec playwright install chromium webkit` and `pnpm test:browser`.
 

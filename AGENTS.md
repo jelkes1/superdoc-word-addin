@@ -41,6 +41,9 @@ Keep the 24-file saved Word proof, its sanitized receipts and hash custody test
 with the corpus. Preserve the SDK regression against those Word-normalized
 outputs. A green SDK rerun reads retained outputs; it does not mean Microsoft
 Word ran again or that the live task pane and all bridge operations are qualified.
+Keep the separate dated native Word evaluation and its sanitized source/output
+hashes connected. Its eight native recipe passes do not establish all-task
+fragment bridging, native Mac support, performance or production scale.
 Regenerate `docs/OFFICEJS-TASK-MAP.md` with `pnpm task-map`. Preserve separate SDK,
 browser, native Word and adapter-support evidence. Do not call a snapshot
 handoff live coauthoring. New or changed browser code must pass production-built
