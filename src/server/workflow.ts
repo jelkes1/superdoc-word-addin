@@ -7,6 +7,8 @@ import { ADDIN_ORIGIN, RUN_TIMEOUT_MS, type RunRequest, type RunResponse } from 
 import { blocks, canonical, mainDocument, parseXml, unpack, W } from "../ooxml.js";
 import { SAMPLE_POLICY, sampleDocx, runScriptedReview } from "./sample.js";
 
+class WorkflowError extends Error {}
+
 const MAX_BYTES = 3 * 1024 * 1024;
 const base64 = z.string().min(4).max(4 * Math.ceil(MAX_BYTES / 3)).regex(/^[A-Za-z0-9+/]+={0,2}$/u);
 const identity = z.object({ sessionId: z.uuid(), revision: z.number().int().positive() }).strict();
@@ -20,7 +22,7 @@ type Session = { id: string; revision: number; documentBase64: string; updatedAt
 
 function bytes(value: string): Buffer {
   const result = Buffer.from(value, "base64");
-  if (result.length > MAX_BYTES || result.length < 4 || result.toString("base64") !== value || result.readUInt32LE(0) !== 0x04034b50) throw new Error("Invalid DOCX.");
+  if (result.length > MAX_BYTES || result.length < 4 || result.toString("base64") !== value || result.readUInt32LE(0) !== 0x04034b50) throw new WorkflowError("Invalid DOCX.");
   return result;
 }
 // A DOCX ZIP's serialization changes when Word saves it. Compare normalized body
@@ -46,11 +48,11 @@ export function documentIdentity(value: string): string {
     const root = parseXml(strFromU8(part)).documentElement;
     return root?.namespaceURI === "urn:superdoc:local-reference:v1" ? [root.getAttribute("documentId")] : [];
   });
-  if (matches.length !== 1 || !matches[0] || !z.uuid().safeParse(matches[0]).success) throw new Error("This DOCX has no unique shared document identity.");
+  if (matches.length !== 1 || !matches[0] || !z.uuid().safeParse(matches[0]).success) throw new WorkflowError("This DOCX has no unique shared document identity.");
   return matches[0];
 }
 function requireDocumentIdentity(value: string, id: string): void {
-  if (documentIdentity(value) !== id) throw new Error("This DOCX does not belong to the shared document. Open the downloaded shared checkpoint first.");
+  if (documentIdentity(value) !== id) throw new WorkflowError("This DOCX does not belong to the shared document. Open the downloaded shared checkpoint first.");
 }
 
 export class WorkflowStore {
@@ -58,7 +60,7 @@ export class WorkflowStore {
   constructor(private readonly now = Date.now) {}
   create(): Session {
     for (const [id, session] of this.sessions) if (this.now() - session.updatedAt > 60 * 60_000 && !session.busy && session.proposal?.state !== "applying" && session.proposal?.state !== "uncertain") this.sessions.delete(id);
-    if (this.sessions.size >= 8) throw new Error("Session capacity reached. Restart this local demonstration after saving your work.");
+    if (this.sessions.size >= 8) throw new WorkflowError("Session capacity reached. Restart this local demonstration after saving your work.");
     const id = randomUUID();
     const session: Session = { id, revision: 1, documentBase64: Buffer.from(sampleDocx(id)).toString("base64"), updatedAt: this.now(), busy: false };
     this.sessions.set(session.id, session);
@@ -66,13 +68,13 @@ export class WorkflowStore {
   }
   read(id: string): Session {
     const session = this.sessions.get(id);
-    if (!session) throw new Error("Session not found. This local reference does not persist across server restarts.");
+    if (!session) throw new WorkflowError("Session not found. This local reference does not persist across server restarts.");
     return session;
   }
   current(id: string, revision: number): Session {
     const session = this.read(id);
-    if (session.revision !== revision) throw new Error("Revision conflict. Save your local file before loading the latest shared checkpoint.");
-    if (session.busy || session.proposal?.state === "applying" || session.proposal?.state === "uncertain") throw new Error("This session is applying an edit or needs manual recovery. Do not retry the edit.");
+    if (session.revision !== revision) throw new WorkflowError("Revision conflict. Save your local file before loading the latest shared checkpoint.");
+    if (session.busy || session.proposal?.state === "applying" || session.proposal?.state === "uncertain") throw new WorkflowError("This session is applying an edit or needs manual recovery. Do not retry the edit.");
     return session;
   }
   checkpoint(id: string, revision: number, documentBase64: string): Session {
@@ -96,7 +98,7 @@ export class WorkflowStore {
       const request = { requestId: randomUUID(), documentBase64: input.documentBase64, prompt: input.prompt, history: [] };
       const response = await run(request, signal);
       signal.throwIfAborted();
-      if (response.requestId !== request.requestId || response.sourceDigest !== createHash("sha256").update(bytes(input.documentBase64)).digest("hex")) throw new Error("Proposal identity did not match.");
+      if (response.requestId !== request.requestId || response.sourceDigest !== createHash("sha256").update(bytes(input.documentBase64)).digest("hex")) throw new WorkflowError("Proposal identity did not match.");
       bodyDigest(response.documentBase64);
       requireDocumentIdentity(response.documentBase64, session.id);
       session.proposal = { id: randomUUID(), response, baseline, state: "review" };
@@ -107,9 +109,9 @@ export class WorkflowStore {
   reserve(id: string, revision: number, proposalId: string, currentDocument: string): string {
     const session = this.current(id, revision);
     const proposal = session.proposal;
-    if (!proposal || proposal.id !== proposalId || proposal.state !== "review") throw new Error("Proposal not available.");
-    if (proposal.response.unsupportedReason) throw new Error("The Word fragment adapter cannot apply this proposal.");
-    if (bodyDigest(currentDocument) !== proposal.baseline) throw new Error("The local document changed during review. Generate a new proposal.");
+    if (!proposal || proposal.id !== proposalId || proposal.state !== "review") throw new WorkflowError("Proposal not available.");
+    if (proposal.response.unsupportedReason) throw new WorkflowError("The Word fragment adapter cannot apply this proposal.");
+    if (bodyDigest(currentDocument) !== proposal.baseline) throw new WorkflowError("The local document changed during review. Generate a new proposal.");
     proposal.state = "applying";
     proposal.lease = randomUUID();
     return proposal.lease;
@@ -118,12 +120,12 @@ export class WorkflowStore {
     const session = this.read(id);
     if (session.lastCommit?.proposalId === proposalId && session.lastCommit.lease === lease) return session;
     const proposal = session.proposal;
-    if (session.revision !== revision || proposal?.id !== proposalId || proposal.state !== "applying" || proposal.lease !== lease) throw new Error("Apply receipt does not match this session.");
+    if (session.revision !== revision || proposal?.id !== proposalId || proposal.state !== "applying" || proposal.lease !== lease) throw new WorkflowError("Apply receipt does not match this session.");
     const output = appliedDocument ?? proposal.response.documentBase64;
     requireDocumentIdentity(output, id);
     if (bodyDigest(output) !== bodyDigest(proposal.response.documentBase64)) {
       proposal.state = "uncertain";
-      throw new Error("The applied document differs from the proposal. Save both versions and inspect before continuing.");
+      throw new WorkflowError("The applied document differs from the proposal. Save both versions and inspect before continuing.");
     }
     session.documentBase64 = output;
     session.revision += 1;
@@ -134,11 +136,11 @@ export class WorkflowStore {
   }
   stop(id: string, revision: number, proposalId: string, uncertain: boolean): Session {
     const session = this.read(id);
-    if (session.revision !== revision || session.proposal?.id !== proposalId) throw new Error("Proposal no longer current.");
-    if (session.busy) throw new Error("An operation is still running.");
+    if (session.revision !== revision || session.proposal?.id !== proposalId) throw new WorkflowError("Proposal no longer current.");
+    if (session.busy) throw new WorkflowError("An operation is still running.");
     if (uncertain) session.proposal.state = "uncertain";
     else if (session.proposal.state === "review") delete session.proposal;
-    else throw new Error("An apply already started. Save both versions and inspect; do not replay it.");
+    else throw new WorkflowError("An apply already started. Save both versions and inspect; do not replay it.");
     return session;
   }
 }
@@ -149,14 +151,15 @@ function view(session: Session) {
 
 export function workflowRouter(model?: Runner, store = new WorkflowStore()) {
   const app = new Hono();
+  app.onError((error, c) => {
+    if (error instanceof z.ZodError) return c.json({ error: "Invalid workflow request." }, 400);
+    if (error instanceof WorkflowError) return c.json({ error: error.message }, 409);
+    return c.json({ error: c.req.path.endsWith("/propose") ? "The proposal did not complete. The shared document was not changed." : "The DOCX or operation could not be read. Save your local file before recovery." }, 502);
+  });
   app.use("*", bodyLimit({ maxSize: 4 * Math.ceil(MAX_BYTES / 3) + 100_000, onError: (c) => c.json({ error: "This reference accepts DOCX files up to 3 MB." }, 413) }));
   app.use("*", async (c, next) => {
     if (c.req.header("origin") !== ADDIN_ORIGIN || !c.req.header("content-type")?.startsWith("application/json")) return c.json({ error: "Use the local reference UI." }, 403);
-    try { await next(); } catch (error) {
-      // Validation/conflict messages contain no document content or provider text.
-      const message = error instanceof z.ZodError ? "Invalid workflow request." : error instanceof Error && !c.req.path.endsWith("/propose") ? error.message : "The proposal did not complete. The shared document was not changed.";
-      return c.json({ error: message }, 409);
-    }
+    await next();
   });
   app.post("/create", async (c) => { z.object({}).strict().parse(await c.req.json()); return c.json(view(store.create())); });
   app.post("/read", async (c) => { const input = identity.parse(await c.req.json()); return c.json(view(store.read(input.sessionId))); });

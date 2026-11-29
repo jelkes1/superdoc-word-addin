@@ -14,6 +14,11 @@ policy outside the DOCX and use the same `full` preset plus enforced tracked
 mode for tool selection, prompt and dispatch. Proposal approval and accepting
 or rejecting tracked revisions are separate actions.
 
+Preserve the narrow build policy in `pnpm-workspace.yaml`: the lockfile-pinned
+esbuild installers are needed on a clean machine. Do not replace it with an
+allow-all policy or weaken strict dependency-build checks. Qualify a clean
+install with the package-manager version pinned in `package.json`.
+
 Preserve document identity, revision guards, apply reservations and idempotent
 completion. An unknown Word write must hold, not retry automatically. Do not
 turn a failed tool receipt or incomplete batch into a published proposal.

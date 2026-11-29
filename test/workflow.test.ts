@@ -93,6 +93,12 @@ test("shared endpoints retain same-origin and host boundaries with no model key"
   const value = await response.json() as { liveSync: boolean; revision: number; policy: { maxPaymentDays: number } };
   assert.equal(value.liveSync, false); assert.equal(value.revision, 1); assert.equal(value.policy.maxPaymentDays, 30);
 });
+test("invalid and stale workflow requests return bounded JSON recovery errors", async () => {
+  const app = createApp(undefined);
+  const post = (body: unknown) => app.fetch(new Request(`${ADDIN_ORIGIN}/api/workflow/read`, { method:"POST",headers:{host:"localhost:3000",origin:ADDIN_ORIGIN,"Content-Type":"application/json"},body:JSON.stringify(body) }));
+  const invalid = await post({sessionId:"bad",revision:0}); assert.equal(invalid.status,400);assert.deepEqual(await invalid.json(),{error:"Invalid workflow request."});
+  const missing = await post({sessionId:crypto.randomUUID(),revision:1});assert.equal(missing.status,409);assert.match((await missing.json() as {error:string}).error,/Session not found/);
+});
 test("shared proposals retain the application's two-run concurrency budget", async () => {
   const releases: Array<() => void> = [];
   const app = createApp(undefined, async request => { await new Promise<void>(resolve => releases.push(resolve)); return result(request); });

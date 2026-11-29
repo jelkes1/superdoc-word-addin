@@ -11,12 +11,12 @@ production real-time coauthoring.
 Use Node 22 or later and pnpm 11.28.12. Run `pnpm install --frozen-lockfile`,
 `pnpm certs`, then `pnpm dev`. The normal certificate installer may request
 permission to trust its localhost development certificate. The server listens
-on loopback HTTPS port3000. Do not expose it to a network or change its host
+on loopback HTTPS port 3000. Do not expose it to a network or change its host
 and origin guards to turn it into a hosted service.
 
 Open <https://localhost:3000/reference.html>. Start the synthetic agreement.
-Its payment clause says60days. The account policy in `src/server/sample.ts`
-requires a30-day proposal. Preparing a proposal runs deterministic SDK code,
+Its payment clause says 60 days. The account policy in `src/server/sample.ts`
+requires a 30-day proposal. Preparing a proposal runs deterministic SDK code,
 not an LLM. Declining it leaves the source and shared checkpoint unchanged.
 Approving it publishes tracked edits. It does not accept those revisions.
 
@@ -41,9 +41,9 @@ chose the right wording or completed the user's task.
 6. Save a shared checkpoint and load its new code in the browser. Loading is
    an explicit handoff. There is no automatic cross-surface polling.
 
-The fragment bridge requires desktop Word with WordApi1.5 and
-CompressedFile1.1. Some task-map recipes need higher requirement sets, including
-WordApi1.6 for revision management. Word on the web does not provide the same
+The fragment bridge requires desktop Word with WordApi 1.5 and
+CompressedFile 1.1. Some task-map recipes need higher requirement sets, including
+WordApi 1.6 for revision management. Word on the web does not provide the same
 compressed DOCX export used by this adapter. Check the actual host before using
 an Office API. The recipes do not turn every SDK operation into a supported
 Word fragment.
@@ -71,7 +71,7 @@ serialization differences hold for inspection; they are not silently accepted.
 
 ## Limits and recovery
 
-This is a single-operator local reference: eight in-memory sessions,3MB per
+This is a single-operator local reference: eight in-memory sessions, 3 MB per
 DOCX, and an hour-long cleanup window for inactive sessions. Restarting loses
 session state. Download files before restarting. A session code is an identifier,
 not production authentication. There is no telemetry in the local example.
